@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User's Memos - Memo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .memos-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .memo-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .memo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .memo-id {
+            font-size: 12px;
+            color: #888;
+            font-family: monospace;
+        }
+
+        .memo-date {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .memo-content {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .back-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/index.html" class="back-button">← トップに戻る</a>
+
+        <h1 id="page-title">ユーザーのメモ</h1>
+
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <label for="search-input" style="display: block; margin-bottom: 10px; color: #555; font-weight: 500;">キーワード検索</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="search-input" placeholder="検索キーワードを入力..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <button onclick="searchMemos()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">検索</button>
+                <button onclick="clearSearch()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">クリア</button>
+            </div>
+        </div>
+
+        <div id="memos-list" class="memos-list">
+            <div class="loading">読み込み中...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // Get authentication token
+        const token = localStorage.getItem('token');
+
+        // Get username from URL query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const username = urlParams.get('username');
+
+        if (!username) {
+            console.error('ユーザー名が指定されていません');
+            document.getElementById('memos-list').innerHTML = '<div class="loading">ユーザー名が指定されていません</div>';
+        } else {
+            document.getElementById('page-title').textContent = `${username} のメモ`;
+            loadUserMemos();
+        }
+
+        // ユーザーのメモ一覧を取得
+        async function loadUserMemos() {
+            const response = await fetch(`${API_BASE}/user/${encodeURIComponent(username)}`, {
+                headers: token ? {
+                    'Authorization': `Bearer ${token}`
+                } : {}
+            });
+
+            const memos = await response.json();
+            displayMemos(memos);
+        }
+
+        // メモを検索
+        async function searchMemos() {
+            const keyword = document.getElementById('search-input').value.trim();
+
+            if (!keyword) {
+                return;
+            }
+
+            document.getElementById('memos-list').innerHTML = '<div class="loading">検索中...</div>';
+
+            const response = await fetch(`${API_BASE}/search?username=${encodeURIComponent(username)}&keyword=${encodeURIComponent(keyword)}`, {
+                headers: token ? {
+                    'Authorization': `Bearer ${token}`
+                } : {}
+            });
+
+            const memos = await response.json();
+            displayMemos(memos);
+        }
+
+        // 検索をクリア
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            loadUserMemos();
+        }
+
+        // Enterキーで検索
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        searchMemos();
+                    }
+                });
+            }
+        });
+
+        // メモを表示
+        function displayMemos(memos) {
+            const container = document.getElementById('memos-list');
+
+            if (memos.length === 0) {
+                container.innerHTML = '<div class="loading">メモがありません</div>';
+                return;
+            }
+
+            container.innerHTML = memos.map(memo => createMemoHTML(memo)).join('');
+        }
+
+        // メモのHTML生成
+        function createMemoHTML(memo) {
+            return `
+                <div class="memo-item">
+                    <div class="memo-header">
+                        <div>
+                            <span class="memo-id">ID: ${memo.id}</span>
+                            <span style="margin-left: 10px; font-size: 12px; color: ${memo.isPublic ? '#28a745' : '#dc3545'};">
+                                ${memo.isPublic ? '🌐 公開' : '🔒 非公開'}
+                            </span>
+                        </div>
+                        <span class="memo-date">${new Date(memo.createdAt).toLocaleString('ja-JP')}</span>
+                    </div>
+                    <div class="memo-content">${escapeHtml(memo.content)}</div>
+                </div>
+            `;
+        }
+
+        // HTMLエスケープ
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

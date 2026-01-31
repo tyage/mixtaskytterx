@@ -1,0 +1,114 @@
+package storage
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"graphql-memo-server/graph/model"
+	"regexp"
+	"sync"
+
+	"github.com/google/uuid"
+)
+
+type UserStorage struct {
+	users       map[uuid.UUID]*model.User
+	usersByName map[string]*model.User
+	passwords   map[uuid.UUID]string // userID -> hashed password
+	tokens      map[string]uuid.UUID // token -> userID
+	mu          sync.RWMutex
+}
+
+func NewUserStorage() *UserStorage {
+	return &UserStorage{
+		users:       make(map[uuid.UUID]*model.User),
+		usersByName: make(map[string]*model.User),
+		passwords:   make(map[uuid.UUID]string),
+		tokens:      make(map[string]uuid.UUID),
+	}
+}
+
+func (s *UserStorage) hashPassword(password string) string {
+	hash := sha256.Sum256([]byte(password))
+	return hex.EncodeToString(hash[:])
+}
+
+func (s *UserStorage) Register(username, password string) (*model.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// Validate username: only a-z and 0-9
+	matched, _ := regexp.MatchString("^[a-z0-9]+$", username)
+	if !matched {
+		return nil, errors.New("username must contain only lowercase letters (a-z) and numbers (0-9)")
+	}
+
+	if _, exists := s.usersByName[username]; exists {
+		return nil, errors.New("username already exists")
+	}
+
+	id := uuid.New()
+	token := uuid.New().String()
+	user := &model.User{
+		ID:       id,
+		Username: username,
+		Token:    token,
+	}
+
+	s.users[id] = user
+	s.usersByName[username] = user
+	s.passwords[id] = s.hashPassword(password)
+	s.tokens[token] = id
+
+	return user, nil
+}
+
+func (s *UserStorage) Login(username, password string) (*model.User, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	user, exists := s.usersByName[username]
+	if !exists {
+		return nil, errors.New("invalid credentials")
+	}
+
+	hashedPassword := s.hashPassword(password)
+	if s.passwords[user.ID] != hashedPassword {
+		return nil, errors.New("invalid credentials")
+	}
+
+	return user, nil
+}
+
+func (s *UserStorage) GetByID(id uuid.UUID) (*model.User, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	user, ok := s.users[id]
+	if !ok {
+		return nil, errors.New("user not found")
+	}
+	return user, nil
+}
+
+func (s *UserStorage) GetUserIDByToken(token string) (uuid.UUID, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	userID, ok := s.tokens[token]
+	if !ok {
+		return uuid.UUID{}, errors.New("invalid token")
+	}
+	return userID, nil
+}
+
+func (s *UserStorage) GetByUsername(username string) (*model.User, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	user, ok := s.usersByName[username]
+	if !ok {
+		return nil, errors.New("user not found")
+	}
+	return user, nil
+}

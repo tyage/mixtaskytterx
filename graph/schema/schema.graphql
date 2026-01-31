@@ -1,0 +1,37 @@
+scalar UUID
+
+type Memo {
+  id: UUID!
+  content: String!
+  createdAt: String!
+  user: PublicUser!
+  isPublic: Boolean!
+  isRead: Boolean!
+}
+
+type PublicUser {
+  id: UUID!
+  username: String!
+}
+
+type User {
+  id: UUID!
+  username: String!
+  token: String!
+}
+
+type Query {
+  memos(page: Int!): [Memo!]!
+  memo(id: UUID!): Memo
+  searchMemos(userId: UUID!, keyword: String!): [Memo!]!
+  user(id: UUID!): PublicUser
+  userByUsername(username: String!): PublicUser
+  me: User
+}
+
+type Mutation {
+  register(username: String!, password: String!): User!
+  login(username: String!, password: String!): User!
+  createMemo(content: String!, isPublic: Boolean!): Memo!
+  resetAllRead: Boolean!
+}
