@@ -3,7 +3,6 @@ package storage
 import (
 	"errors"
 	"graphql-memo-server/graph/model"
-	"strings"
 	"sync"
 	"time"
 
@@ -88,25 +87,16 @@ func (s *MemoStorage) GetUserIDByMemoID(memoID uuid.UUID) (uuid.UUID, error) {
 	return userID, nil
 }
 
-func (s *MemoStorage) SearchByUserAndKeyword(targetUserID uuid.UUID, keyword string) ([]*model.Memo, error) {
+func (s *MemoStorage) GetByUserID(targetUserID uuid.UUID) ([]*model.Memo, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
 	result := make([]*model.Memo, 0)
 	for _, memo := range s.memos {
 		// Check if memo belongs to target user
-		if s.userIDs[memo.ID] != targetUserID {
-			continue
+		if s.userIDs[memo.ID] == targetUserID {
+			result = append(result, memo)
 		}
-
-		// Search keyword in content (case-sensitive)
-		if keyword != "" {
-			if !strings.Contains(memo.Content, keyword) {
-				continue
-			}
-		}
-
-		result = append(result, memo)
 	}
 
 	return result, nil

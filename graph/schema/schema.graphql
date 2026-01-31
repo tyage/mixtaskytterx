@@ -22,7 +22,7 @@ type User {
 type Query {
   memos(page: Int!): [Memo!]!
   memo(id: UUID!): Memo
-  searchMemos(userId: UUID!, keyword: String!): [Memo!]!
+  userMemos(userId: UUID!): [Memo!]!
   user(id: UUID!): PublicUser
   userByUsername(username: String!): PublicUser
   me: User

@@ -28,8 +28,15 @@ type MemosResponse struct {
 	Memos []Memo `json:"memos"`
 }
 
-type SearchMemosResponse struct {
-	SearchMemos []Memo `json:"searchMemos"`
+type UserMemo struct {
+	ID        string `json:"id"`
+	Content   string `json:"content"`
+	CreatedAt string `json:"createdAt"`
+	IsPublic  bool   `json:"isPublic"`
+}
+
+type UserMemosResponse struct {
+	UserMemos []UserMemo `json:"userMemos"`
 }
 
 type CreateMemoResponse struct {
@@ -168,7 +175,7 @@ func main() {
 				return
 			}
 
-			query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { id username } isPublic } }`, page)
+			query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { username } isPublic } }`, page)
 			var result MemosResponse
 			err = gqlClient.QueryWithToken(query, token, &result)
 			if err != nil {
@@ -228,64 +235,25 @@ func main() {
 			return
 		}
 
-		// Then get all memos by user (empty keyword to get all)
-		query := fmt.Sprintf(`query { searchMemos(userId: "%s", keyword: "") { id content createdAt user { id username } isPublic } }`, userResult.UserByUsername.ID)
-		var result SearchMemosResponse
+		// Then get all memos by user
+		query := fmt.Sprintf(`query { userMemos(userId: "%s") { id content createdAt isPublic } }`, userResult.UserByUsername.ID)
+		var result UserMemosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(result.SearchMemos)
-	})
-
-	// Search memos by username and keyword
-	http.HandleFunc("/api/search", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-			return
-		}
-
-		token := extractToken(r)
-		if token == "" {
-			http.Error(w, "Authorization required", http.StatusUnauthorized)
-			return
-		}
-
-		username := r.URL.Query().Get("username")
-		if username == "" {
-			http.Error(w, "username parameter is required", http.StatusBadRequest)
-			return
-		}
-
-		keyword := r.URL.Query().Get("keyword")
-		if keyword == "" {
-			http.Error(w, "keyword parameter is required", http.StatusBadRequest)
-			return
-		}
-
-		// First, get user ID from username
-		userQuery := fmt.Sprintf(`query { userByUsername(username: "%s") { id } }`, username)
-		var userResult UserByUsernameResponse
-		err := gqlClient.QueryWithToken(userQuery, token, &userResult)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		// Then search memos by user ID
-		query := fmt.Sprintf(`query { searchMemos(userId: "%s", keyword: "%s") { id content createdAt user { id username } isPublic } }`, userResult.UserByUsername.ID, keyword)
-		var result SearchMemosResponse
-		err = gqlClient.QueryWithToken(query, token, &result)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
+		// Filter out non-public memos
+		var filteredMemos []UserMemo
+		for _, memo := range result.UserMemos {
+			if memo.IsPublic {
+				filteredMemos = append(filteredMemos, memo)
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(result.SearchMemos)
+		json.NewEncoder(w).Encode(filteredMemos)
 	})
 
 

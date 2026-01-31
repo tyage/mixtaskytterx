@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,7 +39,7 @@
             background: white;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .memo-header {
@@ -92,20 +93,13 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <a href="/index.html" class="back-button">← トップに戻る</a>
 
         <h1 id="page-title">ユーザーのメモ</h1>
 
-        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
-            <label for="search-input" style="display: block; margin-bottom: 10px; color: #555; font-weight: 500;">キーワード検索</label>
-            <div style="display: flex; gap: 10px;">
-                <input type="text" id="search-input" placeholder="検索キーワードを入力..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                <button onclick="searchMemos()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">検索</button>
-                <button onclick="clearSearch()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">クリア</button>
-            </div>
-        </div>
 
         <div id="memos-list" class="memos-list">
             <div class="loading">読み込み中...</div>
@@ -142,43 +136,6 @@
             displayMemos(memos);
         }
 
-        // メモを検索
-        async function searchMemos() {
-            const keyword = document.getElementById('search-input').value.trim();
-
-            if (!keyword) {
-                return;
-            }
-
-            document.getElementById('memos-list').innerHTML = '<div class="loading">検索中...</div>';
-
-            const response = await fetch(`${API_BASE}/search?username=${encodeURIComponent(username)}&keyword=${encodeURIComponent(keyword)}`, {
-                headers: token ? {
-                    'Authorization': `Bearer ${token}`
-                } : {}
-            });
-
-            const memos = await response.json();
-            displayMemos(memos);
-        }
-
-        // 検索をクリア
-        function clearSearch() {
-            document.getElementById('search-input').value = '';
-            loadUserMemos();
-        }
-
-        // Enterキーで検索
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchInput = document.getElementById('search-input');
-            if (searchInput) {
-                searchInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        searchMemos();
-                    }
-                });
-            }
-        });
 
         // メモを表示
         function displayMemos(memos) {
@@ -218,4 +175,5 @@
         }
     </script>
 </body>
+
 </html>

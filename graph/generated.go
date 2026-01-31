@@ -72,9 +72,9 @@ type ComplexityRoot struct {
 		Me             func(childComplexity int) int
 		Memo           func(childComplexity int, id uuid.UUID) int
 		Memos          func(childComplexity int, page int) int
-		SearchMemos    func(childComplexity int, userID uuid.UUID, keyword string) int
 		User           func(childComplexity int, id uuid.UUID) int
 		UserByUsername func(childComplexity int, username string) int
+		UserMemos      func(childComplexity int, userID uuid.UUID) int
 	}
 
 	User struct {
@@ -95,7 +95,7 @@ type MutationResolver interface {
 type QueryResolver interface {
 	Memos(ctx context.Context, page int) ([]*model.Memo, error)
 	Memo(ctx context.Context, id uuid.UUID) (*model.Memo, error)
-	SearchMemos(ctx context.Context, userID uuid.UUID, keyword string) ([]*model.Memo, error)
+	UserMemos(ctx context.Context, userID uuid.UUID) ([]*model.Memo, error)
 	User(ctx context.Context, id uuid.UUID) (*model.PublicUser, error)
 	UserByUsername(ctx context.Context, username string) (*model.PublicUser, error)
 	Me(ctx context.Context) (*model.User, error)
@@ -226,17 +226,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Query.Memos(childComplexity, args["page"].(int)), true
-	case "Query.searchMemos":
-		if e.complexity.Query.SearchMemos == nil {
-			break
-		}
-
-		args, err := ec.field_Query_searchMemos_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Query.SearchMemos(childComplexity, args["userId"].(uuid.UUID), args["keyword"].(string)), true
 	case "Query.user":
 		if e.complexity.Query.User == nil {
 			break
@@ -259,6 +248,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Query.UserByUsername(childComplexity, args["username"].(string)), true
+	case "Query.userMemos":
+		if e.complexity.Query.UserMemos == nil {
+			break
+		}
+
+		args, err := ec.field_Query_userMemos_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.UserMemos(childComplexity, args["userId"].(uuid.UUID)), true
 
 	case "User.id":
 		if e.complexity.User.ID == nil {
@@ -483,22 +483,6 @@ func (ec *executionContext) field_Query_memos_args(ctx context.Context, rawArgs 
 	return args, nil
 }
 
-func (ec *executionContext) field_Query_searchMemos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID)
-	if err != nil {
-		return nil, err
-	}
-	args["userId"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "keyword", ec.unmarshalNString2string)
-	if err != nil {
-		return nil, err
-	}
-	args["keyword"] = arg1
-	return args, nil
-}
-
 func (ec *executionContext) field_Query_userByUsername_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -507,6 +491,17 @@ func (ec *executionContext) field_Query_userByUsername_args(ctx context.Context,
 		return nil, err
 	}
 	args["username"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_userMemos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID)
+	if err != nil {
+		return nil, err
+	}
+	args["userId"] = arg0
 	return args, nil
 }
 
@@ -1039,15 +1034,15 @@ func (ec *executionContext) fieldContext_Query_memo(ctx context.Context, field g
 	return fc, nil
 }
 
-func (ec *executionContext) _Query_searchMemos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Query_userMemos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_searchMemos,
+		ec.fieldContext_Query_userMemos,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().SearchMemos(ctx, fc.Args["userId"].(uuid.UUID), fc.Args["keyword"].(string))
+			return ec.resolvers.Query().UserMemos(ctx, fc.Args["userId"].(uuid.UUID))
 		},
 		nil,
 		ec.marshalNMemo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemoᚄ,
@@ -1056,7 +1051,7 @@ func (ec *executionContext) _Query_searchMemos(ctx context.Context, field graphq
 	)
 }
 
-func (ec *executionContext) fieldContext_Query_searchMemos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Query_userMemos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
@@ -1085,7 +1080,7 @@ func (ec *executionContext) fieldContext_Query_searchMemos(ctx context.Context, 
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Query_searchMemos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Query_userMemos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -3129,7 +3124,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
-		case "searchMemos":
+		case "userMemos":
 			field := field
 
 			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
@@ -3138,7 +3133,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
-				res = ec._Query_searchMemos(ctx, field)
+				res = ec._Query_userMemos(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}

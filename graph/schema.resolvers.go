@@ -89,10 +89,9 @@ func (r *queryResolver) Memo(ctx context.Context, id uuid.UUID) (*model.Memo, er
 	return filteredMemos[0], nil
 }
 
-// SearchMemos is the resolver for the searchMemos field.
-func (r *queryResolver) SearchMemos(ctx context.Context, userID uuid.UUID, keyword string) ([]*model.Memo, error) {
-	// Get all memos by target user matching keyword
-	memos, err := r.Storage.SearchByUserAndKeyword(userID, keyword)
+// UserMemos is the resolver for the userMemos field.
+func (r *queryResolver) UserMemos(ctx context.Context, userID uuid.UUID) ([]*model.Memo, error) {
+	memos, err := r.Storage.GetByUserID(userID)
 	if err != nil {
 		return nil, err
 	}
