@@ -11,11 +11,10 @@ import (
 )
 
 type MemoStorage struct {
-	memoMap  map[uuid.UUID]*model.Memo
-	memos    []*model.Memo                  // To maintain order
-	userIDs  map[uuid.UUID]uuid.UUID        // memoID -> userID
-	readBy   map[uuid.UUID]map[uuid.UUID]bool // memoID -> userID -> isRead
-	mu       sync.RWMutex
+	memoMap map[uuid.UUID]*model.Memo
+	memos   []*model.Memo           // To maintain order
+	userIDs map[uuid.UUID]uuid.UUID // memoID -> userID
+	mu      sync.RWMutex
 }
 
 func NewMemoStorage() *MemoStorage {
@@ -23,7 +22,6 @@ func NewMemoStorage() *MemoStorage {
 		memoMap: make(map[uuid.UUID]*model.Memo),
 		memos:   make([]*model.Memo, 0),
 		userIDs: make(map[uuid.UUID]uuid.UUID),
-		readBy:  make(map[uuid.UUID]map[uuid.UUID]bool),
 	}
 }
 
@@ -90,31 +88,6 @@ func (s *MemoStorage) GetUserIDByMemoID(memoID uuid.UUID) (uuid.UUID, error) {
 	return userID, nil
 }
 
-func (s *MemoStorage) MarkAsRead(memoID uuid.UUID, userID uuid.UUID) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	if _, ok := s.memoMap[memoID]; !ok {
-		return errors.New("memo not found")
-	}
-
-	if s.readBy[memoID] == nil {
-		s.readBy[memoID] = make(map[uuid.UUID]bool)
-	}
-	s.readBy[memoID][userID] = true
-	return nil
-}
-
-func (s *MemoStorage) IsReadBy(memoID uuid.UUID, userID uuid.UUID) bool {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-
-	if s.readBy[memoID] == nil {
-		return false
-	}
-	return s.readBy[memoID][userID]
-}
-
 func (s *MemoStorage) SearchByUserAndKeyword(targetUserID uuid.UUID, keyword string) ([]*model.Memo, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -137,19 +110,5 @@ func (s *MemoStorage) SearchByUserAndKeyword(targetUserID uuid.UUID, keyword str
 	}
 
 	return result, nil
-}
-
-func (s *MemoStorage) ResetAllRead(userID uuid.UUID) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	// Remove all read marks for this user
-	for memoID := range s.readBy {
-		if s.readBy[memoID] != nil {
-			delete(s.readBy[memoID], userID)
-		}
-	}
-
-	return nil
 }
 

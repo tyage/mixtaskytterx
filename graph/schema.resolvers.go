@@ -29,15 +29,6 @@ func (r *memoResolver) User(ctx context.Context, obj *model.Memo) (*model.Public
 	}, nil
 }
 
-// IsRead is the resolver for the isRead field.
-func (r *memoResolver) IsRead(ctx context.Context, obj *model.Memo) (bool, error) {
-	userID, err := GetUserIDFromContext(ctx)
-	if err != nil {
-		return false, nil // Not authenticated, return false
-	}
-	return r.Storage.IsReadBy(obj.ID, userID), nil
-}
-
 // Register is the resolver for the register field.
 func (r *mutationResolver) Register(ctx context.Context, username string, password string) (*model.User, error) {
 	user, err := r.UserStorage.Register(username, password)
@@ -67,19 +58,6 @@ func (r *mutationResolver) CreateMemo(ctx context.Context, content string, isPub
 	return r.Storage.Create(content, userID, isPublic)
 }
 
-// ResetAllRead is the resolver for the resetAllRead field.
-func (r *mutationResolver) ResetAllRead(ctx context.Context) (bool, error) {
-	userID, err := GetUserIDFromContext(ctx)
-	if err != nil {
-		return false, err
-	}
-	err = r.Storage.ResetAllRead(userID)
-	if err != nil {
-		return false, err
-	}
-	return true, nil
-}
-
 // Memos is the resolver for the memos field.
 func (r *queryResolver) Memos(ctx context.Context, page int) ([]*model.Memo, error) {
 	memos, err := r.Storage.GetAll(page)
@@ -87,7 +65,7 @@ func (r *queryResolver) Memos(ctx context.Context, page int) ([]*model.Memo, err
 		return nil, err
 	}
 
-	return r.filterAndMarkMemos(ctx, memos)
+	return r.filterMemos(ctx, memos)
 }
 
 // Memo is the resolver for the memo field.
@@ -97,8 +75,8 @@ func (r *queryResolver) Memo(ctx context.Context, id uuid.UUID) (*model.Memo, er
 		return nil, err
 	}
 
-	// Filter and mark as read (returns slice, so we take first element)
-	filteredMemos, err := r.filterAndMarkMemos(ctx, []*model.Memo{memo})
+	// Filter (returns slice, so we take first element)
+	filteredMemos, err := r.filterMemos(ctx, []*model.Memo{memo})
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +97,7 @@ func (r *queryResolver) SearchMemos(ctx context.Context, userID uuid.UUID, keywo
 		return nil, err
 	}
 
-	return r.filterAndMarkMemos(ctx, memos)
+	return r.filterMemos(ctx, memos)
 }
 
 // User is the resolver for the user field.

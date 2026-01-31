@@ -12,7 +12,6 @@ type Memo struct {
 	CreatedAt string      `json:"createdAt"`
 	User      *PublicUser `json:"user"`
 	IsPublic  bool        `json:"isPublic"`
-	IsRead    bool        `json:"isRead"`
 }
 
 type Mutation struct {

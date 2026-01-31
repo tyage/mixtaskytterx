@@ -73,10 +73,6 @@ type UserByUsernameResponse struct {
 	UserByUsername PublicUser `json:"userByUsername"`
 }
 
-type ResetAllReadResponse struct {
-	ResetAllRead bool `json:"resetAllRead"`
-}
-
 func main() {
 	graphqlEndpoint := os.Getenv("GRAPHQL_ENDPOINT")
 	if graphqlEndpoint == "" {
@@ -292,30 +288,6 @@ func main() {
 		json.NewEncoder(w).Encode(result.SearchMemos)
 	})
 
-	// Reset all read status
-	http.HandleFunc("/api/reset-read", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-			return
-		}
-
-		token := extractToken(r)
-		if token == "" {
-			http.Error(w, "Authorization required", http.StatusUnauthorized)
-			return
-		}
-
-		query := `mutation { resetAllRead }`
-		var result ResetAllReadResponse
-		err := gqlClient.QueryWithToken(query, token, &result)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]bool{"success": result.ResetAllRead})
-	})
 
 	log.Printf("Web server listening on http://localhost:%s", port)
 	log.Printf("GraphQL endpoint: %s", graphqlEndpoint)

@@ -6,7 +6,6 @@ type Memo {
   createdAt: String!
   user: PublicUser!
   isPublic: Boolean!
-  isRead: Boolean!
 }
 
 type PublicUser {
@@ -33,5 +32,4 @@ type Mutation {
   register(username: String!, password: String!): User!
   login(username: String!, password: String!): User!
   createMemo(content: String!, isPublic: Boolean!): Memo!
-  resetAllRead: Boolean!
 }

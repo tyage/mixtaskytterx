@@ -54,15 +54,13 @@ type ComplexityRoot struct {
 		CreatedAt func(childComplexity int) int
 		ID        func(childComplexity int) int
 		IsPublic  func(childComplexity int) int
-		IsRead    func(childComplexity int) int
 		User      func(childComplexity int) int
 	}
 
 	Mutation struct {
-		CreateMemo   func(childComplexity int, content string, isPublic bool) int
-		Login        func(childComplexity int, username string, password string) int
-		Register     func(childComplexity int, username string, password string) int
-		ResetAllRead func(childComplexity int) int
+		CreateMemo func(childComplexity int, content string, isPublic bool) int
+		Login      func(childComplexity int, username string, password string) int
+		Register   func(childComplexity int, username string, password string) int
 	}
 
 	PublicUser struct {
@@ -88,14 +86,11 @@ type ComplexityRoot struct {
 
 type MemoResolver interface {
 	User(ctx context.Context, obj *model.Memo) (*model.PublicUser, error)
-
-	IsRead(ctx context.Context, obj *model.Memo) (bool, error)
 }
 type MutationResolver interface {
 	Register(ctx context.Context, username string, password string) (*model.User, error)
 	Login(ctx context.Context, username string, password string) (*model.User, error)
 	CreateMemo(ctx context.Context, content string, isPublic bool) (*model.Memo, error)
-	ResetAllRead(ctx context.Context) (bool, error)
 }
 type QueryResolver interface {
 	Memos(ctx context.Context, page int) ([]*model.Memo, error)
@@ -149,12 +144,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Memo.IsPublic(childComplexity), true
-	case "Memo.isRead":
-		if e.complexity.Memo.IsRead == nil {
-			break
-		}
-
-		return e.complexity.Memo.IsRead(childComplexity), true
 	case "Memo.user":
 		if e.complexity.Memo.User == nil {
 			break
@@ -195,12 +184,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Mutation.Register(childComplexity, args["username"].(string), args["password"].(string)), true
-	case "Mutation.resetAllRead":
-		if e.complexity.Mutation.ResetAllRead == nil {
-			break
-		}
-
-		return e.complexity.Mutation.ResetAllRead(childComplexity), true
 
 	case "PublicUser.id":
 		if e.complexity.PublicUser.ID == nil {
@@ -741,35 +724,6 @@ func (ec *executionContext) fieldContext_Memo_isPublic(_ context.Context, field 
 	return fc, nil
 }
 
-func (ec *executionContext) _Memo_isRead(ctx context.Context, field graphql.CollectedField, obj *model.Memo) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Memo_isRead,
-		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Memo().IsRead(ctx, obj)
-		},
-		nil,
-		ec.marshalNBoolean2bool,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Memo_isRead(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Memo",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _Mutation_register(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -903,8 +857,6 @@ func (ec *executionContext) fieldContext_Mutation_createMemo(ctx context.Context
 				return ec.fieldContext_Memo_user(ctx, field)
 			case "isPublic":
 				return ec.fieldContext_Memo_isPublic(ctx, field)
-			case "isRead":
-				return ec.fieldContext_Memo_isRead(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
 		},
@@ -919,35 +871,6 @@ func (ec *executionContext) fieldContext_Mutation_createMemo(ctx context.Context
 	if fc.Args, err = ec.field_Mutation_createMemo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_resetAllRead(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Mutation_resetAllRead,
-		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Mutation().ResetAllRead(ctx)
-		},
-		nil,
-		ec.marshalNBoolean2bool,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Mutation_resetAllRead(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
 	}
 	return fc, nil
 }
@@ -1045,8 +968,6 @@ func (ec *executionContext) fieldContext_Query_memos(ctx context.Context, field 
 				return ec.fieldContext_Memo_user(ctx, field)
 			case "isPublic":
 				return ec.fieldContext_Memo_isPublic(ctx, field)
-			case "isRead":
-				return ec.fieldContext_Memo_isRead(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
 		},
@@ -1100,8 +1021,6 @@ func (ec *executionContext) fieldContext_Query_memo(ctx context.Context, field g
 				return ec.fieldContext_Memo_user(ctx, field)
 			case "isPublic":
 				return ec.fieldContext_Memo_isPublic(ctx, field)
-			case "isRead":
-				return ec.fieldContext_Memo_isRead(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
 		},
@@ -1155,8 +1074,6 @@ func (ec *executionContext) fieldContext_Query_searchMemos(ctx context.Context, 
 				return ec.fieldContext_Memo_user(ctx, field)
 			case "isPublic":
 				return ec.fieldContext_Memo_isPublic(ctx, field)
-			case "isRead":
-				return ec.fieldContext_Memo_isRead(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
 		},
@@ -3022,42 +2939,6 @@ func (ec *executionContext) _Memo(ctx context.Context, sel ast.SelectionSet, obj
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "isRead":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Memo_isRead(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.Deferrable != nil {
-				dfs, ok := deferred[field.Deferrable.Label]
-				di := 0
-				if ok {
-					dfs.AddField(field)
-					di = len(dfs.Values) - 1
-				} else {
-					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
-					deferred[field.Deferrable.Label] = dfs
-				}
-				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, dfs)
-				})
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3117,13 +2998,6 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "createMemo":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_createMemo(ctx, field)
-			})
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "resetAllRead":
-			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_resetAllRead(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
