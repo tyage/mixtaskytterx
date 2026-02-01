@@ -118,7 +118,7 @@ func main() {
 
 		var req RegisterRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			http.Error(w, "Invalid request body", http.StatusBadRequest)
 			return
 		}
 
@@ -126,7 +126,7 @@ func main() {
 		var result RegisterResponse
 		err := gqlClient.Query(query, &result)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "Registration failed", http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -142,7 +142,7 @@ func main() {
 
 		var req LoginRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			http.Error(w, "Invalid request body", http.StatusBadRequest)
 			return
 		}
 
@@ -150,7 +150,7 @@ func main() {
 		var result LoginResponse
 		err := gqlClient.Query(query, &result)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "Login failed", http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -171,7 +171,7 @@ func main() {
 			page := 0
 			_, err := fmt.Sscanf(pageStr, "%d", &page)
 			if err != nil || page < 1 {
-				http.Error(w, "Invalid page parameter: must be a positive integer", http.StatusBadRequest)
+				http.Error(w, "Invalid page parameter", http.StatusBadRequest)
 				return
 			}
 
@@ -179,7 +179,7 @@ func main() {
 			var result MemosResponse
 			err = gqlClient.QueryWithToken(query, token, &result)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				http.Error(w, "Failed to fetch memos", http.StatusInternalServerError)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
@@ -188,7 +188,7 @@ func main() {
 			// Create memo
 			var req CreateMemoRequest
 			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
+				http.Error(w, "Invalid request body", http.StatusBadRequest)
 				return
 			}
 
@@ -200,7 +200,7 @@ func main() {
 			var result CreateMemoResponse
 			err := gqlClient.QueryWithToken(query, token, &result)
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				http.Error(w, "Failed to create memo", http.StatusInternalServerError)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
@@ -231,7 +231,7 @@ func main() {
 		var userResult UserByUsernameResponse
 		err := gqlClient.QueryWithToken(userQuery, token, &userResult)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "User not found", http.StatusNotFound)
 			return
 		}
 
@@ -240,7 +240,7 @@ func main() {
 		var result UserMemosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "Failed to fetch user memos", http.StatusInternalServerError)
 			return
 		}
 
@@ -256,8 +256,5 @@ func main() {
 		json.NewEncoder(w).Encode(filteredMemos)
 	})
 
-
-	log.Printf("Web server listening on http://localhost:%s", port)
-	log.Printf("GraphQL endpoint: %s", graphqlEndpoint)
 	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
