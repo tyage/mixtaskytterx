@@ -59,6 +59,10 @@ type User struct {
 	Token    string `json:"token"`
 }
 
+type MeResponse struct {
+	Me User `json:"me"`
+}
+
 type PublicUser struct {
 	ID       string `json:"id"`
 	Username string `json:"username"`
@@ -78,6 +82,22 @@ type UserResponse struct {
 
 type UserByUsernameResponse struct {
 	UserByUsername PublicUser `json:"userByUsername"`
+}
+
+func getCurrentUserID(token string, gqlClient *client.GraphQLClient) (string, error) {
+	if token == "" {
+		return "", nil
+	}
+	var meResult MeResponse
+	err := gqlClient.QueryWithToken(`query { me { id } }`, token, &meResult)
+	if err != nil {
+		return "", err
+	}
+	return meResult.Me.ID, nil
+}
+
+func shouldShowMemo(isPublic bool, memoOwnerID string, currentUserID string) bool {
+	return isPublic || (currentUserID != "" && memoOwnerID == currentUserID)
 }
 
 func main() {
@@ -175,15 +195,26 @@ func main() {
 				return
 			}
 
-			query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { username } isPublic } }`, page)
+			query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { id username } isPublic } }`, page)
 			var result MemosResponse
 			err = gqlClient.QueryWithToken(query, token, &result)
 			if err != nil {
 				http.Error(w, "Failed to fetch memos", http.StatusInternalServerError)
 				return
 			}
+
+			// Filter memos
+			currentUserID, _ := getCurrentUserID(token, gqlClient)
+
+			var filteredMemos []Memo
+			for _, memo := range result.Memos {
+				if shouldShowMemo(memo.IsPublic, memo.User.ID, currentUserID) {
+					filteredMemos = append(filteredMemos, memo)
+				}
+			}
+
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(result.Memos)
+			json.NewEncoder(w).Encode(filteredMemos)
 		case http.MethodPost:
 			// Create memo
 			var req CreateMemoRequest
@@ -245,9 +276,10 @@ func main() {
 		}
 
 		// Filter out non-public memos
+		currentUserID, _ := getCurrentUserID(token, gqlClient)
 		var filteredMemos []UserMemo
 		for _, memo := range result.UserMemos {
-			if memo.IsPublic {
+			if shouldShowMemo(memo.IsPublic, userResult.UserByUsername.ID, currentUserID) {
 				filteredMemos = append(filteredMemos, memo)
 			}
 		}

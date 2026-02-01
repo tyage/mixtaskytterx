@@ -60,43 +60,17 @@ func (r *mutationResolver) CreateMemo(ctx context.Context, content string, isPub
 
 // Memos is the resolver for the memos field.
 func (r *queryResolver) Memos(ctx context.Context, page int) ([]*model.Memo, error) {
-	memos, err := r.Storage.GetAll(page)
-	if err != nil {
-		return nil, err
-	}
-
-	return r.filterMemos(ctx, memos)
+	return r.Storage.GetAll(page)
 }
 
 // Memo is the resolver for the memo field.
 func (r *queryResolver) Memo(ctx context.Context, id uuid.UUID) (*model.Memo, error) {
-	memo, err := r.Storage.GetByID(id)
-	if err != nil {
-		return nil, err
-	}
-
-	// Filter (returns slice, so we take first element)
-	filteredMemos, err := r.filterMemos(ctx, []*model.Memo{memo})
-	if err != nil {
-		return nil, err
-	}
-
-	// If filtered out (not accessible), return nil
-	if len(filteredMemos) == 0 {
-		return nil, nil
-	}
-
-	return filteredMemos[0], nil
+	return r.Storage.GetByID(id)
 }
 
 // UserMemos is the resolver for the userMemos field.
 func (r *queryResolver) UserMemos(ctx context.Context, userID uuid.UUID) ([]*model.Memo, error) {
-	memos, err := r.Storage.GetByUserID(userID)
-	if err != nil {
-		return nil, err
-	}
-
-	return r.filterMemos(ctx, memos)
+	return r.Storage.GetByUserID(userID)
 }
 
 // User is the resolver for the user field.
