@@ -54,27 +54,27 @@ function logout() {
     window.location.href = '/login.html';
 }
 
-// API: Fetch Memos (with pagination)
-async function fetchMemos(page = 1) {
+// API: Fetch Tweeyos (with pagination)
+async function fetchTweeyos(page = 1) {
     const token = localStorage.getItem('token');
     if (!token) throw new Error('Unauthorized');
 
-    const response = await fetch(`${API_BASE}/memos?page=${page}`, {
+    const response = await fetch(`${API_BASE}/tweeyos?page=${page}`, {
         headers: {
             'Authorization': `Bearer ${token}`
         }
     });
 
-    if (!response.ok) throw new Error('Failed to fetch memos');
+    if (!response.ok) throw new Error('Failed to fetch tweeyos');
     return await response.json();
 }
 
-// API: Create Memo
-async function createMemo(content, isPublic) {
+// API: Create Tweeyo
+async function createTweeyo(content, isPublic) {
     const token = localStorage.getItem('token');
     if (!token) throw new Error('Unauthorized');
 
-    const response = await fetch(`${API_BASE}/memos/create`, {
+    const response = await fetch(`${API_BASE}/tweeyos/create`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -83,12 +83,12 @@ async function createMemo(content, isPublic) {
         body: JSON.stringify({ content, isPublic })
     });
 
-    if (!response.ok) throw new Error('Failed to create memo');
+    if (!response.ok) throw new Error('Failed to create tweeyo');
     return await response.json();
 }
 
-// API: Fetch User Memos
-async function fetchUserMemos(username) {
+// API: Fetch User Tweeyos
+async function fetchUserTweeyos(username) {
     const token = localStorage.getItem('token');
     const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
@@ -96,6 +96,6 @@ async function fetchUserMemos(username) {
         headers: headers
     });
 
-    if (!response.ok) throw new Error('Failed to fetch user memos');
+    if (!response.ok) throw new Error('Failed to fetch user tweeyos');
     return await response.json();
 }

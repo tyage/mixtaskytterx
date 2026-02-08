@@ -8,6 +8,6 @@ import "graphql-memo-server/storage"
 // here.
 
 type Resolver struct{
-	Storage     *storage.MemoStorage
+	Storage     *storage.TweeyoStorage
 	UserStorage *storage.UserStorage
 }

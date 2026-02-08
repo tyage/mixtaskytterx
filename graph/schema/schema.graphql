@@ -1,6 +1,6 @@
 scalar UUID
 
-type Memo {
+type Tweeyo {
   id: UUID!
   content: String!
   createdAt: String!
@@ -20,9 +20,9 @@ type User {
 }
 
 type Query {
-  memos(page: Int!): [Memo!]!
-  memo(id: UUID!): Memo
-  userMemos(userId: UUID!): [Memo!]!
+  tweeyos(page: Int!): [Tweeyo!]!
+  tweeyo(id: UUID!): Tweeyo
+  userTweeyos(userId: UUID!): [Tweeyo!]!
   user(id: UUID!): PublicUser
   userByUsername(username: String!): PublicUser
   me: User
@@ -31,5 +31,5 @@ type Query {
 type Mutation {
   register(username: String!, password: String!): User!
   login(username: String!, password: String!): User!
-  createMemo(content: String!, isPublic: Boolean!): Memo!
+  createTweeyo(content: String!, isPublic: Boolean!): Tweeyo!
 }

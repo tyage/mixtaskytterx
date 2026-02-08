@@ -19,7 +19,7 @@ models:
   UUID:
     model:
       - github.com/99designs/gqlgen/graphql.UUID
-  Memo:
+  Tweeyo:
     fields:
       user:
         resolver: true

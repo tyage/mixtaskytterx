@@ -152,12 +152,12 @@ textarea {
   font-weight: 500;
 }
 
-.memos-list {
+.tweeyos-list {
   display: flex;
   flex-direction: column;
 }
 
-.memo-item {
+.tweeyo-item {
   padding: 16px 24px;
   border-bottom: 1px solid var(--border-color);
   cursor: pointer;
@@ -166,7 +166,7 @@ textarea {
   gap: 12px;
 }
 
-.memo-avatar {
+.tweeyo-avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -179,18 +179,18 @@ textarea {
   color: var(--text-primary);
 }
 
-.memo-main {
+.tweeyo-main {
   flex-grow: 1;
 }
 
-.memo-header {
+.tweeyo-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
 }
 
-.memo-meta {
+.tweeyo-meta {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -207,7 +207,7 @@ textarea {
   font-size: 14px;
 }
 
-.memo-content {
+.tweeyo-content {
   font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -215,7 +215,7 @@ textarea {
   color: var(--text-primary);
 }
 
-.memo-footer {
+.tweeyo-footer {
   display: flex;
   gap: 16px;
   margin-top: 12px;

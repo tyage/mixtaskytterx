@@ -6,14 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-type Memo struct {
-	ID        uuid.UUID   `json:"id"`
-	Content   string      `json:"content"`
-	CreatedAt string      `json:"createdAt"`
-	User      *PublicUser `json:"user"`
-	IsPublic  bool        `json:"isPublic"`
-}
-
 type Mutation struct {
 }
 
@@ -23,6 +15,14 @@ type PublicUser struct {
 }
 
 type Query struct {
+}
+
+type Tweeyo struct {
+	ID        uuid.UUID   `json:"id"`
+	Content   string      `json:"content"`
+	CreatedAt string      `json:"createdAt"`
+	User      *PublicUser `json:"user"`
+	IsPublic  bool        `json:"isPublic"`
 }
 
 type User struct {

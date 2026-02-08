@@ -13,7 +13,7 @@
         <header>
             <div style="display: flex; align-items: center; gap: 16px;">
                 <a href="/" style="font-size: 20px; color: var(--text-primary); text-decoration: none;">←</a>
-                <h1 id="page-title" style="padding-left: 0;">ユーザーのメモ</h1>
+                <h1 id="page-title" style="padding-left: 0;">ユーザーのツイーヨ</h1>
             </div>
         </header>
 
@@ -24,7 +24,7 @@
             <div class="profile-avatar" id="profile-avatar"></div>
         </div>
 
-        <div id="memos-list" class="memos-list">
+        <div id="tweeyos-list" class="tweeyos-list">
             <div class="loading">読み込み中...</div>
         </div>
     </div>
@@ -36,56 +36,56 @@
         const username = urlParams.get('username');
 
         if (!username) {
-            document.getElementById('memos-list').innerHTML = '<div class="loading">ユーザー名が指定されていません</div>';
+            document.getElementById('tweeyos-list').innerHTML = '<div class="loading">ユーザー名が指定されていません</div>';
         } else {
             document.getElementById('page-title').textContent = `${username}`;
             document.getElementById('profile-name').textContent = username;
             document.getElementById('profile-avatar').textContent = username.charAt(0).toUpperCase();
-            loadUserMemos();
+            loadUserTweeyos();
         }
 
-        // ユーザーのメモ一覧を取得
-        async function loadUserMemos() {
+        // ユーザーのツイーヨ一覧を取得
+        async function loadUserTweeyos() {
             try {
-                const data = await fetchUserMemos(username);
-                const memos = data;
-                displayMemos(memos);
+                const data = await fetchUserTweeyos(username);
+                const tweeyos = data;
+                displayTweeyos(tweeyos);
             } catch (error) {
-                document.getElementById('memos-list').innerHTML = `<div class="error-message" style="display:block">${escapeHtml(error.message)}</div>`;
+                document.getElementById('tweeyos-list').innerHTML = `<div class="error-message" style="display:block">${escapeHtml(error.message)}</div>`;
             }
         }
 
-        // メモを表示
-        function displayMemos(memos) {
-            const container = document.getElementById('memos-list');
+        // ツイーヨを表示
+        function displayTweeyos(tweeyos) {
+            const container = document.getElementById('tweeyos-list');
 
-            if (memos.length === 0) {
-                container.innerHTML = '<div class="loading">メモがありません</div>';
+            if (tweeyos.length === 0) {
+                container.innerHTML = '<div class="loading">ツイーヨがありません</div>';
                 return;
             }
 
-            container.innerHTML = memos.map(memo => createMemoHTML(memo)).join('');
+            container.innerHTML = tweeyos.map(tweeyo => createTweeyoHTML(tweeyo)).join('');
         }
 
-        // メモのHTML生成
-        function createMemoHTML(memo) {
+        // ツイーヨのHTML生成
+        function createTweeyoHTML(tweeyo) {
             const firstLetter = username.charAt(0).toUpperCase();
             return `
-                <div class="memo-item">
-                    <div class="memo-avatar">${escapeHtml(firstLetter)}</div>
-                    <div class="memo-main">
-                        <div class="memo-header">
-                            <div class="memo-meta">
+                <div class="tweeyo-item">
+                    <div class="tweeyo-avatar">${escapeHtml(firstLetter)}</div>
+                    <div class="tweeyo-main">
+                        <div class="tweeyo-header">
+                            <div class="tweeyo-meta">
                                 <span class="username">${escapeHtml(username)}</span>
-                                <span class="time">${formatDate(memo.createdAt)}</span>
+                                <span class="time">${formatDate(tweeyo.createdAt)}</span>
                             </div>
                             <div>
-                                <span class="${memo.isPublic ? 'visibility-public' : 'visibility-private'}" style="font-size: 12px;">
-                                    ${memo.isPublic ? '🌐' : '🔒'}
+                                <span class="${tweeyo.isPublic ? 'visibility-public' : 'visibility-private'}" style="font-size: 12px;">
+                                    ${tweeyo.isPublic ? '🌐' : '🔒'}
                                 </span>
                             </div>
                         </div>
-                        <div class="memo-content">${escapeHtml(memo.content)}</div>
+                        <div class="tweeyo-content">${escapeHtml(tweeyo.content)}</div>
                     </div>
                 </div>
             `;

@@ -19,19 +19,19 @@
         </header>
 
         <div class="create-form">
-            <textarea id="memo-content" placeholder="いまどうしてる？"></textarea>
+            <textarea id="tweeyo-content" placeholder="いまどうしてる？"></textarea>
             <div class="form-actions">
                 <label class="checkbox-label">
-                    <input type="checkbox" id="memo-public" checked>
+                    <input type="checkbox" id="tweeyo-public" checked>
                     <span>公開する</span>
                 </label>
-                <button onclick="handleCreateMemo()" id="post-button">ツイーヨする</button>
+                <button onclick="handleCreateTweeyo()" id="post-button">ツイーヨする</button>
             </div>
         </div>
 
         <div id="error-message" class="error-message"></div>
 
-        <div id="memos-list" class="memos-list">
+        <div id="tweeyos-list" class="tweeyos-list">
             <div class="loading">読み込み中...</div>
         </div>
     </div>
@@ -50,23 +50,23 @@
         let isLoading = false;
         let hasMore = true;
 
-        // メモ一覧を取得
-        async function loadMemos(page = 1) {
+        // ツイーヨ一覧を取得
+        async function loadTweeyos(page = 1) {
             if (isLoading) return;
 
             isLoading = true;
             try {
-                const data = await fetchMemos(page);
-                const memos = data;
+                const data = await fetchTweeyos(page);
+                const tweeyos = data;
 
                 if (page === 1) {
-                    displayMemos(memos);
+                    displayTweeyos(tweeyos);
                 } else {
-                    appendMemos(memos);
+                    appendTweeyos(tweeyos);
                 }
 
-                // If we got fewer than 20 memos, we've reached the end
-                hasMore = memos.length === 20;
+                // If we got fewer than 20 tweeyos, we've reached the end
+                hasMore = tweeyos.length === 20;
             } catch (error) {
                 showError(error.message);
             } finally {
@@ -74,49 +74,49 @@
             }
         }
 
-        // メモを表示（初期表示）
-        function displayMemos(memos) {
-            const container = document.getElementById('memos-list');
+        // ツイーヨを表示（初期表示）
+        function displayTweeyos(tweeyos) {
+            const container = document.getElementById('tweeyos-list');
 
-            if (memos.length === 0) {
-                container.innerHTML = '<div class="loading">ポストがまだありません</div>';
+            if (tweeyos.length === 0) {
+                container.innerHTML = '<div class="loading">ツイーヨがまだありません</div>';
                 hasMore = false;
                 return;
             }
 
-            container.innerHTML = memos.map(memo => createMemoHTML(memo)).join('');
+            container.innerHTML = tweeyos.map(tweeyo => createTweeyoHTML(tweeyo)).join('');
         }
 
-        // メモを追加表示（ページネーション）
-        function appendMemos(memos) {
-            const container = document.getElementById('memos-list');
+        // ツイーヨを追加表示（ページネーション）
+        function appendTweeyos(tweeyos) {
+            const container = document.getElementById('tweeyos-list');
 
-            if (memos.length === 0) {
+            if (tweeyos.length === 0) {
                 return;
             }
 
-            container.insertAdjacentHTML('beforeend', memos.map(memo => createMemoHTML(memo)).join(''));
+            container.insertAdjacentHTML('beforeend', tweeyos.map(tweeyo => createTweeyoHTML(tweeyo)).join(''));
         }
 
-        // メモのHTML生成
-        function createMemoHTML(memo) {
-            const firstLetter = memo.user.username.charAt(0).toUpperCase();
+        // ツイーヨのHTML生成
+        function createTweeyoHTML(tweeyo) {
+            const firstLetter = tweeyo.user.username.charAt(0).toUpperCase();
             return `
-                <div class="memo-item" onclick="window.location.href='/user.html?username=${encodeURIComponent(memo.user.username)}'">
-                    <div class="memo-avatar">${escapeHtml(firstLetter)}</div>
-                    <div class="memo-main">
-                        <div class="memo-header">
-                            <div class="memo-meta">
-                                <span class="username">${escapeHtml(memo.user.username)}</span>
-                                <span class="time">${formatDate(memo.createdAt)}</span>
+                <div class="tweeyo-item" onclick="window.location.href='/user.html?username=${encodeURIComponent(tweeyo.user.username)}'">
+                    <div class="tweeyo-avatar">${escapeHtml(firstLetter)}</div>
+                    <div class="tweeyo-main">
+                        <div class="tweeyo-header">
+                            <div class="tweeyo-meta">
+                                <span class="username">${escapeHtml(tweeyo.user.username)}</span>
+                                <span class="time">${formatDate(tweeyo.createdAt)}</span>
                             </div>
                             <div>
-                                <span class="${memo.isPublic ? 'visibility-public' : 'visibility-private'}" style="font-size: 12px;">
-                                    ${memo.isPublic ? '🌐' : '🔒'}
+                                <span class="${tweeyo.isPublic ? 'visibility-public' : 'visibility-private'}" style="font-size: 12px;">
+                                    ${tweeyo.isPublic ? '🌐' : '🔒'}
                                 </span>
                             </div>
                         </div>
-                        <div class="memo-content">${escapeHtml(memo.content)}</div>
+                        <div class="tweeyo-content">${escapeHtml(tweeyo.content)}</div>
                     </div>
                 </div>
             `;
@@ -132,26 +132,26 @@
             }, 5000);
         }
 
-        // メモ作成
-        async function handleCreateMemo() {
-            const content = document.getElementById('memo-content').value.trim();
+        // ツイーヨ作成
+        async function handleCreateTweeyo() {
+            const content = document.getElementById('tweeyo-content').value.trim();
             if (!content) {
                 showError('内容を入力してください');
                 return;
             }
 
-            const isPublic = document.getElementById('memo-public').checked;
+            const isPublic = document.getElementById('tweeyo-public').checked;
             const postButton = document.getElementById('post-button');
             postButton.disabled = true;
 
             try {
-                await createMemo(content, isPublic);
+                await createTweeyo(content, isPublic);
 
-                document.getElementById('memo-content').value = '';
+                document.getElementById('tweeyo-content').value = '';
                 // Reset pagination and reload from page 1
                 currentPage = 1;
                 hasMore = true;
-                await loadMemos(1);
+                await loadTweeyos(1);
             } catch (error) {
                 showError(error.message);
             } finally {
@@ -168,7 +168,7 @@
 
             if (scrollPosition >= threshold) {
                 currentPage++;
-                loadMemos(currentPage);
+                loadTweeyos(currentPage);
             }
         }
 
@@ -176,7 +176,7 @@
         window.addEventListener('scroll', handleScroll);
 
         // 初期ロード
-        loadMemos(1);
+        loadTweeyos(1);
     </script>
 </body>
 

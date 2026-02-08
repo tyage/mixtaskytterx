@@ -40,27 +40,19 @@ type Config struct {
 }
 
 type ResolverRoot interface {
-	Memo() MemoResolver
 	Mutation() MutationResolver
 	Query() QueryResolver
+	Tweeyo() TweeyoResolver
 }
 
 type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
-	Memo struct {
-		Content   func(childComplexity int) int
-		CreatedAt func(childComplexity int) int
-		ID        func(childComplexity int) int
-		IsPublic  func(childComplexity int) int
-		User      func(childComplexity int) int
-	}
-
 	Mutation struct {
-		CreateMemo func(childComplexity int, content string, isPublic bool) int
-		Login      func(childComplexity int, username string, password string) int
-		Register   func(childComplexity int, username string, password string) int
+		CreateTweeyo func(childComplexity int, content string, isPublic bool) int
+		Login        func(childComplexity int, username string, password string) int
+		Register     func(childComplexity int, username string, password string) int
 	}
 
 	PublicUser struct {
@@ -70,11 +62,19 @@ type ComplexityRoot struct {
 
 	Query struct {
 		Me             func(childComplexity int) int
-		Memo           func(childComplexity int, id uuid.UUID) int
-		Memos          func(childComplexity int, page int) int
+		Tweeyo         func(childComplexity int, id uuid.UUID) int
+		Tweeyos        func(childComplexity int, page int) int
 		User           func(childComplexity int, id uuid.UUID) int
 		UserByUsername func(childComplexity int, username string) int
-		UserMemos      func(childComplexity int, userID uuid.UUID) int
+		UserTweeyos    func(childComplexity int, userID uuid.UUID) int
+	}
+
+	Tweeyo struct {
+		Content   func(childComplexity int) int
+		CreatedAt func(childComplexity int) int
+		ID        func(childComplexity int) int
+		IsPublic  func(childComplexity int) int
+		User      func(childComplexity int) int
 	}
 
 	User struct {
@@ -84,21 +84,21 @@ type ComplexityRoot struct {
 	}
 }
 
-type MemoResolver interface {
-	User(ctx context.Context, obj *model.Memo) (*model.PublicUser, error)
-}
 type MutationResolver interface {
 	Register(ctx context.Context, username string, password string) (*model.User, error)
 	Login(ctx context.Context, username string, password string) (*model.User, error)
-	CreateMemo(ctx context.Context, content string, isPublic bool) (*model.Memo, error)
+	CreateTweeyo(ctx context.Context, content string, isPublic bool) (*model.Tweeyo, error)
 }
 type QueryResolver interface {
-	Memos(ctx context.Context, page int) ([]*model.Memo, error)
-	Memo(ctx context.Context, id uuid.UUID) (*model.Memo, error)
-	UserMemos(ctx context.Context, userID uuid.UUID) ([]*model.Memo, error)
+	Tweeyos(ctx context.Context, page int) ([]*model.Tweeyo, error)
+	Tweeyo(ctx context.Context, id uuid.UUID) (*model.Tweeyo, error)
+	UserTweeyos(ctx context.Context, userID uuid.UUID) ([]*model.Tweeyo, error)
 	User(ctx context.Context, id uuid.UUID) (*model.PublicUser, error)
 	UserByUsername(ctx context.Context, username string) (*model.PublicUser, error)
 	Me(ctx context.Context) (*model.User, error)
+}
+type TweeyoResolver interface {
+	User(ctx context.Context, obj *model.Tweeyo) (*model.PublicUser, error)
 }
 
 type executableSchema struct {
@@ -120,48 +120,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
-	case "Memo.content":
-		if e.complexity.Memo.Content == nil {
+	case "Mutation.createTweeyo":
+		if e.complexity.Mutation.CreateTweeyo == nil {
 			break
 		}
 
-		return e.complexity.Memo.Content(childComplexity), true
-	case "Memo.createdAt":
-		if e.complexity.Memo.CreatedAt == nil {
-			break
-		}
-
-		return e.complexity.Memo.CreatedAt(childComplexity), true
-	case "Memo.id":
-		if e.complexity.Memo.ID == nil {
-			break
-		}
-
-		return e.complexity.Memo.ID(childComplexity), true
-	case "Memo.isPublic":
-		if e.complexity.Memo.IsPublic == nil {
-			break
-		}
-
-		return e.complexity.Memo.IsPublic(childComplexity), true
-	case "Memo.user":
-		if e.complexity.Memo.User == nil {
-			break
-		}
-
-		return e.complexity.Memo.User(childComplexity), true
-
-	case "Mutation.createMemo":
-		if e.complexity.Mutation.CreateMemo == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_createMemo_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_createTweeyo_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.complexity.Mutation.CreateMemo(childComplexity, args["content"].(string), args["isPublic"].(bool)), true
+		return e.complexity.Mutation.CreateTweeyo(childComplexity, args["content"].(string), args["isPublic"].(bool)), true
 	case "Mutation.login":
 		if e.complexity.Mutation.Login == nil {
 			break
@@ -204,28 +173,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Query.Me(childComplexity), true
-	case "Query.memo":
-		if e.complexity.Query.Memo == nil {
+	case "Query.tweeyo":
+		if e.complexity.Query.Tweeyo == nil {
 			break
 		}
 
-		args, err := ec.field_Query_memo_args(ctx, rawArgs)
+		args, err := ec.field_Query_tweeyo_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.complexity.Query.Memo(childComplexity, args["id"].(uuid.UUID)), true
-	case "Query.memos":
-		if e.complexity.Query.Memos == nil {
+		return e.complexity.Query.Tweeyo(childComplexity, args["id"].(uuid.UUID)), true
+	case "Query.tweeyos":
+		if e.complexity.Query.Tweeyos == nil {
 			break
 		}
 
-		args, err := ec.field_Query_memos_args(ctx, rawArgs)
+		args, err := ec.field_Query_tweeyos_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.complexity.Query.Memos(childComplexity, args["page"].(int)), true
+		return e.complexity.Query.Tweeyos(childComplexity, args["page"].(int)), true
 	case "Query.user":
 		if e.complexity.Query.User == nil {
 			break
@@ -248,17 +217,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Query.UserByUsername(childComplexity, args["username"].(string)), true
-	case "Query.userMemos":
-		if e.complexity.Query.UserMemos == nil {
+	case "Query.userTweeyos":
+		if e.complexity.Query.UserTweeyos == nil {
 			break
 		}
 
-		args, err := ec.field_Query_userMemos_args(ctx, rawArgs)
+		args, err := ec.field_Query_userTweeyos_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.complexity.Query.UserMemos(childComplexity, args["userId"].(uuid.UUID)), true
+		return e.complexity.Query.UserTweeyos(childComplexity, args["userId"].(uuid.UUID)), true
+
+	case "Tweeyo.content":
+		if e.complexity.Tweeyo.Content == nil {
+			break
+		}
+
+		return e.complexity.Tweeyo.Content(childComplexity), true
+	case "Tweeyo.createdAt":
+		if e.complexity.Tweeyo.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.Tweeyo.CreatedAt(childComplexity), true
+	case "Tweeyo.id":
+		if e.complexity.Tweeyo.ID == nil {
+			break
+		}
+
+		return e.complexity.Tweeyo.ID(childComplexity), true
+	case "Tweeyo.isPublic":
+		if e.complexity.Tweeyo.IsPublic == nil {
+			break
+		}
+
+		return e.complexity.Tweeyo.IsPublic(childComplexity), true
+	case "Tweeyo.user":
+		if e.complexity.Tweeyo.User == nil {
+			break
+		}
+
+		return e.complexity.Tweeyo.User(childComplexity), true
 
 	case "User.id":
 		if e.complexity.User.ID == nil {
@@ -402,7 +402,7 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 
 // region    ***************************** args.gotpl *****************************
 
-func (ec *executionContext) field_Mutation_createMemo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_createTweeyo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "content", ec.unmarshalNString2string)
@@ -461,7 +461,7 @@ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs
 	return args, nil
 }
 
-func (ec *executionContext) field_Query_memo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Query_tweeyo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID)
@@ -472,7 +472,7 @@ func (ec *executionContext) field_Query_memo_args(ctx context.Context, rawArgs m
 	return args, nil
 }
 
-func (ec *executionContext) field_Query_memos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Query_tweeyos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "page", ec.unmarshalNInt2int)
@@ -494,7 +494,7 @@ func (ec *executionContext) field_Query_userByUsername_args(ctx context.Context,
 	return args, nil
 }
 
-func (ec *executionContext) field_Query_userMemos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Query_userTweeyos_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID)
@@ -567,157 +567,6 @@ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArg
 // endregion ************************** directives.gotpl **************************
 
 // region    **************************** field.gotpl *****************************
-
-func (ec *executionContext) _Memo_id(ctx context.Context, field graphql.CollectedField, obj *model.Memo) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Memo_id,
-		func(ctx context.Context) (any, error) {
-			return obj.ID, nil
-		},
-		nil,
-		ec.marshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Memo_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Memo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type UUID does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Memo_content(ctx context.Context, field graphql.CollectedField, obj *model.Memo) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Memo_content,
-		func(ctx context.Context) (any, error) {
-			return obj.Content, nil
-		},
-		nil,
-		ec.marshalNString2string,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Memo_content(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Memo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Memo_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Memo) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Memo_createdAt,
-		func(ctx context.Context) (any, error) {
-			return obj.CreatedAt, nil
-		},
-		nil,
-		ec.marshalNString2string,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Memo_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Memo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Memo_user(ctx context.Context, field graphql.CollectedField, obj *model.Memo) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Memo_user,
-		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Memo().User(ctx, obj)
-		},
-		nil,
-		ec.marshalNPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Memo_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Memo",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_PublicUser_id(ctx, field)
-			case "username":
-				return ec.fieldContext_PublicUser_username(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type PublicUser", field.Name)
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Memo_isPublic(ctx context.Context, field graphql.CollectedField, obj *model.Memo) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Memo_isPublic,
-		func(ctx context.Context) (any, error) {
-			return obj.IsPublic, nil
-		},
-		nil,
-		ec.marshalNBoolean2bool,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Memo_isPublic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Memo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
-}
 
 func (ec *executionContext) _Mutation_register(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
@@ -817,24 +666,24 @@ func (ec *executionContext) fieldContext_Mutation_login(ctx context.Context, fie
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutation_createMemo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_createTweeyo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_createMemo,
+		ec.fieldContext_Mutation_createTweeyo,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().CreateMemo(ctx, fc.Args["content"].(string), fc.Args["isPublic"].(bool))
+			return ec.resolvers.Mutation().CreateTweeyo(ctx, fc.Args["content"].(string), fc.Args["isPublic"].(bool))
 		},
 		nil,
-		ec.marshalNMemo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemo,
+		ec.marshalNTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo,
 		true,
 		true,
 	)
 }
 
-func (ec *executionContext) fieldContext_Mutation_createMemo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_createTweeyo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -843,17 +692,17 @@ func (ec *executionContext) fieldContext_Mutation_createMemo(ctx context.Context
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
 			case "id":
-				return ec.fieldContext_Memo_id(ctx, field)
+				return ec.fieldContext_Tweeyo_id(ctx, field)
 			case "content":
-				return ec.fieldContext_Memo_content(ctx, field)
+				return ec.fieldContext_Tweeyo_content(ctx, field)
 			case "createdAt":
-				return ec.fieldContext_Memo_createdAt(ctx, field)
+				return ec.fieldContext_Tweeyo_createdAt(ctx, field)
 			case "user":
-				return ec.fieldContext_Memo_user(ctx, field)
+				return ec.fieldContext_Tweeyo_user(ctx, field)
 			case "isPublic":
-				return ec.fieldContext_Memo_isPublic(ctx, field)
+				return ec.fieldContext_Tweeyo_isPublic(ctx, field)
 			}
-			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
+			return nil, fmt.Errorf("no field named %q was found under type Tweeyo", field.Name)
 		},
 	}
 	defer func() {
@@ -863,7 +712,7 @@ func (ec *executionContext) fieldContext_Mutation_createMemo(ctx context.Context
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_createMemo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_createTweeyo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -928,24 +777,24 @@ func (ec *executionContext) fieldContext_PublicUser_username(_ context.Context, 
 	return fc, nil
 }
 
-func (ec *executionContext) _Query_memos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Query_tweeyos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_memos,
+		ec.fieldContext_Query_tweeyos,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().Memos(ctx, fc.Args["page"].(int))
+			return ec.resolvers.Query().Tweeyos(ctx, fc.Args["page"].(int))
 		},
 		nil,
-		ec.marshalNMemo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemoᚄ,
+		ec.marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyoᚄ,
 		true,
 		true,
 	)
 }
 
-func (ec *executionContext) fieldContext_Query_memos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Query_tweeyos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
@@ -954,17 +803,17 @@ func (ec *executionContext) fieldContext_Query_memos(ctx context.Context, field 
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
 			case "id":
-				return ec.fieldContext_Memo_id(ctx, field)
+				return ec.fieldContext_Tweeyo_id(ctx, field)
 			case "content":
-				return ec.fieldContext_Memo_content(ctx, field)
+				return ec.fieldContext_Tweeyo_content(ctx, field)
 			case "createdAt":
-				return ec.fieldContext_Memo_createdAt(ctx, field)
+				return ec.fieldContext_Tweeyo_createdAt(ctx, field)
 			case "user":
-				return ec.fieldContext_Memo_user(ctx, field)
+				return ec.fieldContext_Tweeyo_user(ctx, field)
 			case "isPublic":
-				return ec.fieldContext_Memo_isPublic(ctx, field)
+				return ec.fieldContext_Tweeyo_isPublic(ctx, field)
 			}
-			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
+			return nil, fmt.Errorf("no field named %q was found under type Tweeyo", field.Name)
 		},
 	}
 	defer func() {
@@ -974,31 +823,31 @@ func (ec *executionContext) fieldContext_Query_memos(ctx context.Context, field 
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Query_memos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Query_tweeyos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Query_memo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Query_tweeyo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_memo,
+		ec.fieldContext_Query_tweeyo,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().Memo(ctx, fc.Args["id"].(uuid.UUID))
+			return ec.resolvers.Query().Tweeyo(ctx, fc.Args["id"].(uuid.UUID))
 		},
 		nil,
-		ec.marshalOMemo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemo,
+		ec.marshalOTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo,
 		true,
 		false,
 	)
 }
 
-func (ec *executionContext) fieldContext_Query_memo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Query_tweeyo(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
@@ -1007,17 +856,17 @@ func (ec *executionContext) fieldContext_Query_memo(ctx context.Context, field g
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
 			case "id":
-				return ec.fieldContext_Memo_id(ctx, field)
+				return ec.fieldContext_Tweeyo_id(ctx, field)
 			case "content":
-				return ec.fieldContext_Memo_content(ctx, field)
+				return ec.fieldContext_Tweeyo_content(ctx, field)
 			case "createdAt":
-				return ec.fieldContext_Memo_createdAt(ctx, field)
+				return ec.fieldContext_Tweeyo_createdAt(ctx, field)
 			case "user":
-				return ec.fieldContext_Memo_user(ctx, field)
+				return ec.fieldContext_Tweeyo_user(ctx, field)
 			case "isPublic":
-				return ec.fieldContext_Memo_isPublic(ctx, field)
+				return ec.fieldContext_Tweeyo_isPublic(ctx, field)
 			}
-			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
+			return nil, fmt.Errorf("no field named %q was found under type Tweeyo", field.Name)
 		},
 	}
 	defer func() {
@@ -1027,31 +876,31 @@ func (ec *executionContext) fieldContext_Query_memo(ctx context.Context, field g
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Query_memo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Query_tweeyo_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Query_userMemos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Query_userTweeyos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userMemos,
+		ec.fieldContext_Query_userTweeyos,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserMemos(ctx, fc.Args["userId"].(uuid.UUID))
+			return ec.resolvers.Query().UserTweeyos(ctx, fc.Args["userId"].(uuid.UUID))
 		},
 		nil,
-		ec.marshalNMemo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemoᚄ,
+		ec.marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyoᚄ,
 		true,
 		true,
 	)
 }
 
-func (ec *executionContext) fieldContext_Query_userMemos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Query_userTweeyos(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
@@ -1060,17 +909,17 @@ func (ec *executionContext) fieldContext_Query_userMemos(ctx context.Context, fi
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
 			case "id":
-				return ec.fieldContext_Memo_id(ctx, field)
+				return ec.fieldContext_Tweeyo_id(ctx, field)
 			case "content":
-				return ec.fieldContext_Memo_content(ctx, field)
+				return ec.fieldContext_Tweeyo_content(ctx, field)
 			case "createdAt":
-				return ec.fieldContext_Memo_createdAt(ctx, field)
+				return ec.fieldContext_Tweeyo_createdAt(ctx, field)
 			case "user":
-				return ec.fieldContext_Memo_user(ctx, field)
+				return ec.fieldContext_Tweeyo_user(ctx, field)
 			case "isPublic":
-				return ec.fieldContext_Memo_isPublic(ctx, field)
+				return ec.fieldContext_Tweeyo_isPublic(ctx, field)
 			}
-			return nil, fmt.Errorf("no field named %q was found under type Memo", field.Name)
+			return nil, fmt.Errorf("no field named %q was found under type Tweeyo", field.Name)
 		},
 	}
 	defer func() {
@@ -1080,7 +929,7 @@ func (ec *executionContext) fieldContext_Query_userMemos(ctx context.Context, fi
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Query_userMemos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Query_userTweeyos_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -1321,6 +1170,157 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 				return ec.fieldContext___Schema_directives(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type __Schema", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tweeyo_id(ctx context.Context, field graphql.CollectedField, obj *model.Tweeyo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Tweeyo_id,
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		ec.marshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Tweeyo_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tweeyo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type UUID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tweeyo_content(ctx context.Context, field graphql.CollectedField, obj *model.Tweeyo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Tweeyo_content,
+		func(ctx context.Context) (any, error) {
+			return obj.Content, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Tweeyo_content(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tweeyo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tweeyo_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Tweeyo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Tweeyo_createdAt,
+		func(ctx context.Context) (any, error) {
+			return obj.CreatedAt, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Tweeyo_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tweeyo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tweeyo_user(ctx context.Context, field graphql.CollectedField, obj *model.Tweeyo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Tweeyo_user,
+		func(ctx context.Context) (any, error) {
+			return ec.resolvers.Tweeyo().User(ctx, obj)
+		},
+		nil,
+		ec.marshalNPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Tweeyo_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tweeyo",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_PublicUser_id(ctx, field)
+			case "username":
+				return ec.fieldContext_PublicUser_username(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PublicUser", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tweeyo_isPublic(ctx context.Context, field graphql.CollectedField, obj *model.Tweeyo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Tweeyo_isPublic,
+		func(ctx context.Context) (any, error) {
+			return obj.IsPublic, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Tweeyo_isPublic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tweeyo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -2867,96 +2867,6 @@ func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field
 
 // region    **************************** object.gotpl ****************************
 
-var memoImplementors = []string{"Memo"}
-
-func (ec *executionContext) _Memo(ctx context.Context, sel ast.SelectionSet, obj *model.Memo) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, memoImplementors)
-
-	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
-	for i, field := range fields {
-		switch field.Name {
-		case "__typename":
-			out.Values[i] = graphql.MarshalString("Memo")
-		case "id":
-			out.Values[i] = ec._Memo_id(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		case "content":
-			out.Values[i] = ec._Memo_content(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		case "createdAt":
-			out.Values[i] = ec._Memo_createdAt(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		case "user":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Memo_user(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.Deferrable != nil {
-				dfs, ok := deferred[field.Deferrable.Label]
-				di := 0
-				if ok {
-					dfs.AddField(field)
-					di = len(dfs.Values) - 1
-				} else {
-					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
-					deferred[field.Deferrable.Label] = dfs
-				}
-				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, dfs)
-				})
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-		case "isPublic":
-			out.Values[i] = ec._Memo_isPublic(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		default:
-			panic("unknown field " + strconv.Quote(field.Name))
-		}
-	}
-	out.Dispatch(ctx)
-	if out.Invalids > 0 {
-		return graphql.Null
-	}
-
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
-	}
-
-	return out
-}
-
 var mutationImplementors = []string{"Mutation"}
 
 func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -2990,9 +2900,9 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "createMemo":
+		case "createTweeyo":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_createMemo(ctx, field)
+				return ec._Mutation_createTweeyo(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -3083,7 +2993,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
-		case "memos":
+		case "tweeyos":
 			field := field
 
 			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
@@ -3092,7 +3002,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
-				res = ec._Query_memos(ctx, field)
+				res = ec._Query_tweeyos(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -3105,7 +3015,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
-		case "memo":
+		case "tweeyo":
 			field := field
 
 			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
@@ -3114,7 +3024,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
-				res = ec._Query_memo(ctx, field)
+				res = ec._Query_tweeyo(ctx, field)
 				return res
 			}
 
@@ -3124,7 +3034,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
-		case "userMemos":
+		case "userTweeyos":
 			field := field
 
 			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
@@ -3133,7 +3043,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
-				res = ec._Query_userMemos(ctx, field)
+				res = ec._Query_userTweeyos(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -3211,6 +3121,96 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___schema(ctx, field)
 			})
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var tweeyoImplementors = []string{"Tweeyo"}
+
+func (ec *executionContext) _Tweeyo(ctx context.Context, sel ast.SelectionSet, obj *model.Tweeyo) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, tweeyoImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Tweeyo")
+		case "id":
+			out.Values[i] = ec._Tweeyo_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "content":
+			out.Values[i] = ec._Tweeyo_content(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "createdAt":
+			out.Values[i] = ec._Tweeyo_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "user":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Tweeyo_user(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "isPublic":
+			out.Values[i] = ec._Tweeyo_isPublic(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3650,64 +3650,6 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
-func (ec *executionContext) marshalNMemo2graphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemo(ctx context.Context, sel ast.SelectionSet, v model.Memo) graphql.Marshaler {
-	return ec._Memo(ctx, sel, &v)
-}
-
-func (ec *executionContext) marshalNMemo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemoᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Memo) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalNMemo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemo(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
-
-	for _, e := range ret {
-		if e == graphql.Null {
-			return graphql.Null
-		}
-	}
-
-	return ret
-}
-
-func (ec *executionContext) marshalNMemo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemo(ctx context.Context, sel ast.SelectionSet, v *model.Memo) graphql.Marshaler {
-	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
-		return graphql.Null
-	}
-	return ec._Memo(ctx, sel, v)
-}
-
 func (ec *executionContext) marshalNPublicUser2graphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v model.PublicUser) graphql.Marshaler {
 	return ec._PublicUser(ctx, sel, &v)
 }
@@ -3736,6 +3678,64 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) marshalNTweeyo2graphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v model.Tweeyo) graphql.Marshaler {
+	return ec._Tweeyo(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyoᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Tweeyo) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v *model.Tweeyo) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Tweeyo(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID(ctx context.Context, v any) (uuid.UUID, error) {
@@ -4051,13 +4051,6 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
-func (ec *executionContext) marshalOMemo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐMemo(ctx context.Context, sel ast.SelectionSet, v *model.Memo) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return ec._Memo(ctx, sel, v)
-}
-
 func (ec *executionContext) marshalOPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v *model.PublicUser) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
@@ -4081,6 +4074,13 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	_ = ctx
 	res := graphql.MarshalString(*v)
 	return res
+}
+
+func (ec *executionContext) marshalOTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v *model.Tweeyo) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._Tweeyo(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalOUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {

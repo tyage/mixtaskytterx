@@ -12,23 +12,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// User is the resolver for the user field.
-func (r *memoResolver) User(ctx context.Context, obj *model.Memo) (*model.PublicUser, error) {
-	userID, err := r.Storage.GetUserIDByMemoID(obj.ID)
-	if err != nil {
-		return nil, err
-	}
-	user, err := r.UserStorage.GetByID(userID)
-	if err != nil {
-		return nil, err
-	}
-	// Return PublicUser (only id and username, no token)
-	return &model.PublicUser{
-		ID:       user.ID,
-		Username: user.Username,
-	}, nil
-}
-
 // Register is the resolver for the register field.
 func (r *mutationResolver) Register(ctx context.Context, username string, password string) (*model.User, error) {
 	user, err := r.UserStorage.Register(username, password)
@@ -49,8 +32,8 @@ func (r *mutationResolver) Login(ctx context.Context, username string, password 
 	return user, nil
 }
 
-// CreateMemo is the resolver for the createMemo field.
-func (r *mutationResolver) CreateMemo(ctx context.Context, content string, isPublic bool) (*model.Memo, error) {
+// CreateTweeyo is the resolver for the createTweeyo field.
+func (r *mutationResolver) CreateTweeyo(ctx context.Context, content string, isPublic bool) (*model.Tweeyo, error) {
 	userID, err := GetUserIDFromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -58,18 +41,18 @@ func (r *mutationResolver) CreateMemo(ctx context.Context, content string, isPub
 	return r.Storage.Create(content, userID, isPublic)
 }
 
-// Memos is the resolver for the memos field.
-func (r *queryResolver) Memos(ctx context.Context, page int) ([]*model.Memo, error) {
+// Tweeyos is the resolver for the tweeyos field.
+func (r *queryResolver) Tweeyos(ctx context.Context, page int) ([]*model.Tweeyo, error) {
 	return r.Storage.GetAll(page)
 }
 
-// Memo is the resolver for the memo field.
-func (r *queryResolver) Memo(ctx context.Context, id uuid.UUID) (*model.Memo, error) {
+// Tweeyo is the resolver for the tweeyo field.
+func (r *queryResolver) Tweeyo(ctx context.Context, id uuid.UUID) (*model.Tweeyo, error) {
 	return r.Storage.GetByID(id)
 }
 
-// UserMemos is the resolver for the userMemos field.
-func (r *queryResolver) UserMemos(ctx context.Context, userID uuid.UUID) ([]*model.Memo, error) {
+// UserTweeyos is the resolver for the userTweeyos field.
+func (r *queryResolver) UserTweeyos(ctx context.Context, userID uuid.UUID) ([]*model.Tweeyo, error) {
 	return r.Storage.GetByUserID(userID)
 }
 
@@ -106,8 +89,22 @@ func (r *queryResolver) Me(ctx context.Context) (*model.User, error) {
 	return r.UserStorage.GetByID(userID)
 }
 
-// Memo returns MemoResolver implementation.
-func (r *Resolver) Memo() MemoResolver { return &memoResolver{r} }
+// User is the resolver for the user field.
+func (r *tweeyoResolver) User(ctx context.Context, obj *model.Tweeyo) (*model.PublicUser, error) {
+	userID, err := r.Storage.GetUserIDByTweeyoID(obj.ID)
+	if err != nil {
+		return nil, err
+	}
+	user, err := r.UserStorage.GetByID(userID)
+	if err != nil {
+		return nil, err
+	}
+	// Return PublicUser (only id and username, no token)
+	return &model.PublicUser{
+		ID:       user.ID,
+		Username: user.Username,
+	}, nil
+}
 
 // Mutation returns MutationResolver implementation.
 func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
@@ -115,6 +112,10 @@ func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
 // Query returns QueryResolver implementation.
 func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
-type memoResolver struct{ *Resolver }
+// Tweeyo returns TweeyoResolver implementation.
+func (r *Resolver) Tweeyo() TweeyoResolver { return &tweeyoResolver{r} }
+
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
+type tweeyoResolver struct{ *Resolver }
+

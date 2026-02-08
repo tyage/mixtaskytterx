@@ -21,7 +21,7 @@ func main() {
 		port = defaultPort
 	}
 
-	memoStorage := storage.NewMemoStorage()
+	tweeyoStorage := storage.NewTweeyoStorage()
 	userStorage := storage.NewUserStorage()
 
 	// Initialize with mask user and sample memos
@@ -31,26 +31,26 @@ func main() {
 		log.Fatalf("Failed to create mask user: %v", err)
 	}
 
-	// Create public memo
-	_, err = memoStorage.Create("This is a public memo from mask user", maskUser.ID, true)
+	// Create public tweeyo
+	_, err = tweeyoStorage.Create("This is a public tweeyo from mask user", maskUser.ID, true)
 	if err != nil {
-		log.Fatalf("Failed to create public memo: %v", err)
+		log.Fatalf("Failed to create public tweeyo: %v", err)
 	}
 
-	// Create secret memo with FLAG from environment variable
+	// Create secret tweeyo with FLAG from environment variable
 	flag := os.Getenv("FLAG")
 	if flag == "" {
 		flag = "FLAG{this_is_a_test_flag}"
 	}
-	_, err = memoStorage.Create(flag, maskUser.ID, false)
+	_, err = tweeyoStorage.Create(flag, maskUser.ID, false)
 	if err != nil {
-		log.Fatalf("Failed to create secret memo: %v", err)
+		log.Fatalf("Failed to create secret tweeyo: %v", err)
 	}
 
 	log.Printf("Initialized with mask user (token: %s)", maskUser.Token)
 
 	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{
-		Storage:     memoStorage,
+		Storage:     tweeyoStorage,
 		UserStorage: userStorage,
 	}}))
 

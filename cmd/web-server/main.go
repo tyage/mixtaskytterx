@@ -11,12 +11,12 @@ import (
 	"graphql-memo-server/client"
 )
 
-type CreateMemoRequest struct {
+type CreateTweeyoRequest struct {
 	Content  string `json:"content"`
 	IsPublic bool   `json:"isPublic"`
 }
 
-type Memo struct {
+type Tweeyo struct {
 	ID        string     `json:"id"`
 	Content   string     `json:"content"`
 	CreatedAt string     `json:"createdAt"`
@@ -24,23 +24,23 @@ type Memo struct {
 	IsPublic  bool       `json:"isPublic"`
 }
 
-type MemosResponse struct {
-	Memos []Memo `json:"memos"`
+type TweeyosResponse struct {
+	Tweeyos []Tweeyo `json:"tweeyos"`
 }
 
-type UserMemo struct {
+type UserTweeyo struct {
 	ID        string `json:"id"`
 	Content   string `json:"content"`
 	CreatedAt string `json:"createdAt"`
 	IsPublic  bool   `json:"isPublic"`
 }
 
-type UserMemosResponse struct {
-	UserMemos []UserMemo `json:"userMemos"`
+type UserTweeyosResponse struct {
+	UserTweeyos []UserTweeyo `json:"userTweeyos"`
 }
 
-type CreateMemoResponse struct {
-	CreateMemo Memo `json:"createMemo"`
+type CreateTweeyoResponse struct {
+	CreateTweeyo Tweeyo `json:"createTweeyo"`
 }
 
 type RegisterRequest struct {
@@ -96,8 +96,8 @@ func getCurrentUserID(token string, gqlClient *client.GraphQLClient) (string, er
 	return meResult.Me.ID, nil
 }
 
-func shouldShowMemo(isPublic bool, memoOwnerID string, currentUserID string) bool {
-	return isPublic || (currentUserID != "" && memoOwnerID == currentUserID)
+func shouldShowTweeyo(isPublic bool, tweeyoOwnerID string, currentUserID string) bool {
+	return isPublic || (currentUserID != "" && tweeyoOwnerID == currentUserID)
 }
 
 func main() {
@@ -177,8 +177,8 @@ func main() {
 		json.NewEncoder(w).Encode(result.Login)
 	})
 
-	// Get all memos
-	http.HandleFunc("/api/memos", func(w http.ResponseWriter, r *http.Request) {
+	// Get all tweeyos
+	http.HandleFunc("/api/tweeyos", func(w http.ResponseWriter, r *http.Request) {
 		token := extractToken(r)
 		if r.Method != http.MethodGet {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -198,38 +198,38 @@ func main() {
 			return
 		}
 
-		query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { id username } isPublic } }`, page)
-		var result MemosResponse
+		query := fmt.Sprintf(`query { tweeyos(page: %d) { id content createdAt user { id username } isPublic } }`, page)
+		var result TweeyosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, "Failed to fetch memos", http.StatusInternalServerError)
+			http.Error(w, "Failed to fetch tweeyos", http.StatusInternalServerError)
 			return
 		}
 
-		// Filter memos
+		// Filter tweeyos
 		currentUserID, _ := getCurrentUserID(token, gqlClient)
 
-		var filteredMemos []Memo
-		for _, memo := range result.Memos {
-			if shouldShowMemo(memo.IsPublic, memo.User.ID, currentUserID) {
-				filteredMemos = append(filteredMemos, memo)
+		var filteredTweeyos []Tweeyo
+		for _, tweeyo := range result.Tweeyos {
+			if shouldShowTweeyo(tweeyo.IsPublic, tweeyo.User.ID, currentUserID) {
+				filteredTweeyos = append(filteredTweeyos, tweeyo)
 			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(filteredMemos)
+		json.NewEncoder(w).Encode(filteredTweeyos)
 	})
 
-	// Create memo
-	http.HandleFunc("/api/memos/create", func(w http.ResponseWriter, r *http.Request) {
+	// Create tweeyo
+	http.HandleFunc("/api/tweeyos/create", func(w http.ResponseWriter, r *http.Request) {
 		token := extractToken(r)
 		if r.Method != http.MethodPost {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
 
-		// Create memo
-		var req CreateMemoRequest
+		// Create tweeyo
+		var req CreateTweeyoRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, "Invalid request body", http.StatusBadRequest)
 			return
@@ -239,18 +239,18 @@ func main() {
 		if req.IsPublic {
 			isPublicStr = "true"
 		}
-		query := fmt.Sprintf(`mutation { createMemo(content: "%s", isPublic: %s) { id content createdAt user { id username } isPublic } }`, req.Content, isPublicStr)
-		var result CreateMemoResponse
+		query := fmt.Sprintf(`mutation { createTweeyo(content: "%s", isPublic: %s) { id content createdAt user { id username } isPublic } }`, req.Content, isPublicStr)
+		var result CreateTweeyoResponse
 		err := gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, "Failed to create memo", http.StatusInternalServerError)
+			http.Error(w, "Failed to create tweeyo", http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(result.CreateMemo)
+		json.NewEncoder(w).Encode(result.CreateTweeyo)
 	})
 
-	// Get user's memos by username
+	// Get user's tweeyos by username
 	http.HandleFunc("/api/user/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -275,26 +275,26 @@ func main() {
 			return
 		}
 
-		// Then get all memos by user
-		query := fmt.Sprintf(`query { userMemos(userId: "%s") { id content createdAt isPublic } }`, userResult.UserByUsername.ID)
-		var result UserMemosResponse
+		// Then get all tweeyos by user
+		query := fmt.Sprintf(`query { userTweeyos(userId: "%s") { id content createdAt isPublic } }`, userResult.UserByUsername.ID)
+		var result UserTweeyosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, "Failed to fetch user memos", http.StatusInternalServerError)
+			http.Error(w, "Failed to fetch user tweeyos", http.StatusInternalServerError)
 			return
 		}
 
-		// Filter out non-public memos
+		// Filter out non-public tweeyos
 		currentUserID, _ := getCurrentUserID(token, gqlClient)
-		var filteredMemos []UserMemo
-		for _, memo := range result.UserMemos {
-			if shouldShowMemo(memo.IsPublic, userResult.UserByUsername.ID, currentUserID) {
-				filteredMemos = append(filteredMemos, memo)
+		var filteredTweeyos []UserTweeyo
+		for _, tweeyo := range result.UserTweeyos {
+			if shouldShowTweeyo(tweeyo.IsPublic, userResult.UserByUsername.ID, currentUserID) {
+				filteredTweeyos = append(filteredTweeyos, tweeyo)
 			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(filteredMemos)
+		json.NewEncoder(w).Encode(filteredTweeyos)
 	})
 
 	log.Fatal(http.ListenAndServe(":"+port, nil))
