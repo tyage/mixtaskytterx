@@ -15,7 +15,7 @@ type UserStorage struct {
 	users       map[uuid.UUID]*model.User
 	usersByName map[string]*model.User
 	passwords   map[uuid.UUID]string // userID -> hashed password
-	tokens      map[string]uuid.UUID // token -> userID
+	usersByToken map[string]*model.User // token -> user
 	mu          sync.RWMutex
 }
 
@@ -24,7 +24,7 @@ func NewUserStorage() *UserStorage {
 		users:       make(map[uuid.UUID]*model.User),
 		usersByName: make(map[string]*model.User),
 		passwords:   make(map[uuid.UUID]string),
-		tokens:      make(map[string]uuid.UUID),
+		usersByToken: make(map[string]*model.User),
 	}
 }
 
@@ -58,7 +58,7 @@ func (s *UserStorage) Register(username, password string) (*model.User, error) {
 	s.users[id] = user
 	s.usersByName[username] = user
 	s.passwords[id] = s.hashPassword(password)
-	s.tokens[token] = id
+	s.usersByToken[token] = user
 
 	return user, nil
 }
@@ -95,11 +95,11 @@ func (s *UserStorage) GetUserIDByToken(token string) (uuid.UUID, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	userID, ok := s.tokens[token]
+	user, ok := s.usersByToken[token]
 	if !ok {
 		return uuid.UUID{}, errors.New("invalid token")
 	}
-	return userID, nil
+	return user.ID, nil
 }
 
 func (s *UserStorage) GetByUsername(username string) (*model.User, error) {

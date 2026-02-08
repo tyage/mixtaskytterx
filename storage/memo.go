@@ -10,17 +10,17 @@ import (
 )
 
 type MemoStorage struct {
-	memoMap map[uuid.UUID]*model.Memo
-	memos   []*model.Memo           // To maintain order
-	userIDs map[uuid.UUID]uuid.UUID // memoID -> userID
+	memosByID  map[uuid.UUID]*model.Memo
+	memos      []*model.Memo           // To maintain order
+	memoOwners map[uuid.UUID]uuid.UUID // memoID -> userID
 	mu      sync.RWMutex
 }
 
 func NewMemoStorage() *MemoStorage {
 	return &MemoStorage{
-		memoMap: make(map[uuid.UUID]*model.Memo),
-		memos:   make([]*model.Memo, 0),
-		userIDs: make(map[uuid.UUID]uuid.UUID),
+		memosByID:  make(map[uuid.UUID]*model.Memo),
+		memos:      make([]*model.Memo, 0),
+		memoOwners: make(map[uuid.UUID]uuid.UUID),
 	}
 }
 
@@ -35,9 +35,9 @@ func (s *MemoStorage) Create(content string, userID uuid.UUID, isPublic bool) (*
 		CreatedAt: time.Now().Format(time.RFC3339),
 		IsPublic:  isPublic,
 	}
-	s.memoMap[id] = memo
+	s.memosByID[id] = memo
 	s.memos = append(s.memos, memo)
-	s.userIDs[id] = userID
+	s.memoOwners[id] = userID
 	return memo, nil
 }
 
@@ -69,7 +69,7 @@ func (s *MemoStorage) GetByID(id uuid.UUID) (*model.Memo, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	memo, ok := s.memoMap[id]
+	memo, ok := s.memosByID[id]
 	if !ok {
 		return nil, errors.New("memo not found")
 	}
@@ -80,7 +80,7 @@ func (s *MemoStorage) GetUserIDByMemoID(memoID uuid.UUID) (uuid.UUID, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	userID, ok := s.userIDs[memoID]
+	userID, ok := s.memoOwners[memoID]
 	if !ok {
 		return uuid.UUID{}, errors.New("memo not found")
 	}
@@ -94,7 +94,7 @@ func (s *MemoStorage) GetByUserID(targetUserID uuid.UUID) ([]*model.Memo, error)
 	result := make([]*model.Memo, 0)
 	for _, memo := range s.memos {
 		// Check if memo belongs to target user
-		if s.userIDs[memo.ID] == targetUserID {
+		if s.memoOwners[memo.ID] == targetUserID {
 			result = append(result, memo)
 		}
 	}
