@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +33,7 @@
             background: white;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             margin-bottom: 30px;
         }
 
@@ -47,7 +48,8 @@
             font-weight: 500;
         }
 
-        textarea, input[type="text"] {
+        textarea,
+        input[type="text"] {
             width: 100%;
             padding: 10px;
             border: 1px solid #ddd;
@@ -86,7 +88,7 @@
             background: white;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .memo-header {
@@ -131,6 +133,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
@@ -290,7 +293,7 @@
             const isPublic = document.getElementById('memo-public').checked;
 
             try {
-                const response = await fetch(`${API_BASE}/memos`, {
+                const response = await fetch(`${API_BASE}/memos/create`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -331,4 +334,5 @@
         loadMemos(1);
     </script>
 </body>
+
 </html>

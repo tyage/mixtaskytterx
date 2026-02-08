@@ -180,65 +180,74 @@ func main() {
 	// Get all memos
 	http.HandleFunc("/api/memos", func(w http.ResponseWriter, r *http.Request) {
 		token := extractToken(r)
-		switch r.Method {
-		case http.MethodGet:
-			// Get and validate page parameter
-			pageStr := r.URL.Query().Get("page")
-			if pageStr == "" {
-				pageStr = "1"
-			}
-
-			page := 0
-			_, err := fmt.Sscanf(pageStr, "%d", &page)
-			if err != nil || page < 1 {
-				http.Error(w, "Invalid page parameter", http.StatusBadRequest)
-				return
-			}
-
-			query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { id username } isPublic } }`, page)
-			var result MemosResponse
-			err = gqlClient.QueryWithToken(query, token, &result)
-			if err != nil {
-				http.Error(w, "Failed to fetch memos", http.StatusInternalServerError)
-				return
-			}
-
-			// Filter memos
-			currentUserID, _ := getCurrentUserID(token, gqlClient)
-
-			var filteredMemos []Memo
-			for _, memo := range result.Memos {
-				if shouldShowMemo(memo.IsPublic, memo.User.ID, currentUserID) {
-					filteredMemos = append(filteredMemos, memo)
-				}
-			}
-
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(filteredMemos)
-		case http.MethodPost:
-			// Create memo
-			var req CreateMemoRequest
-			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-				http.Error(w, "Invalid request body", http.StatusBadRequest)
-				return
-			}
-
-			isPublicStr := "false"
-			if req.IsPublic {
-				isPublicStr = "true"
-			}
-			query := fmt.Sprintf(`mutation { createMemo(content: "%s", isPublic: %s) { id content createdAt user { id username } isPublic } }`, req.Content, isPublicStr)
-			var result CreateMemoResponse
-			err := gqlClient.QueryWithToken(query, token, &result)
-			if err != nil {
-				http.Error(w, "Failed to create memo", http.StatusInternalServerError)
-				return
-			}
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(result.CreateMemo)
-		default:
+		if r.Method != http.MethodGet {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
 		}
+
+		// Get and validate page parameter
+		pageStr := r.URL.Query().Get("page")
+		if pageStr == "" {
+			pageStr = "1"
+		}
+
+		page := 0
+		_, err := fmt.Sscanf(pageStr, "%d", &page)
+		if err != nil || page < 1 {
+			http.Error(w, "Invalid page parameter", http.StatusBadRequest)
+			return
+		}
+
+		query := fmt.Sprintf(`query { memos(page: %d) { id content createdAt user { id username } isPublic } }`, page)
+		var result MemosResponse
+		err = gqlClient.QueryWithToken(query, token, &result)
+		if err != nil {
+			http.Error(w, "Failed to fetch memos", http.StatusInternalServerError)
+			return
+		}
+
+		// Filter memos
+		currentUserID, _ := getCurrentUserID(token, gqlClient)
+
+		var filteredMemos []Memo
+		for _, memo := range result.Memos {
+			if shouldShowMemo(memo.IsPublic, memo.User.ID, currentUserID) {
+				filteredMemos = append(filteredMemos, memo)
+			}
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(filteredMemos)
+	})
+
+	// Create memo
+	http.HandleFunc("/api/memos/create", func(w http.ResponseWriter, r *http.Request) {
+		token := extractToken(r)
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		// Create memo
+		var req CreateMemoRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "Invalid request body", http.StatusBadRequest)
+			return
+		}
+
+		isPublicStr := "false"
+		if req.IsPublic {
+			isPublicStr = "true"
+		}
+		query := fmt.Sprintf(`mutation { createMemo(content: "%s", isPublic: %s) { id content createdAt user { id username } isPublic } }`, req.Content, isPublicStr)
+		var result CreateMemoResponse
+		err := gqlClient.QueryWithToken(query, token, &result)
+		if err != nil {
+			http.Error(w, "Failed to create memo", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(result.CreateMemo)
 	})
 
 	// Get user's memos by username
