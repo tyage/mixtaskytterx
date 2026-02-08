@@ -57,7 +57,7 @@
             isLoading = true;
             try {
                 const data = await fetchTweeyos(page);
-                const tweeyos = data;
+                const tweeyos = data.tweeyos || data; // Support both new and old response format
 
                 if (page === 1) {
                     displayTweeyos(tweeyos);
@@ -65,8 +65,8 @@
                     appendTweeyos(tweeyos);
                 }
 
-                // If we got fewer than 20 tweeyos, we've reached the end
-                hasMore = tweeyos.length === 20;
+                // Use server-provided hasMore value
+                hasMore = data.hasMore;
             } catch (error) {
                 showError(error.message);
             } finally {

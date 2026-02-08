@@ -26,6 +26,7 @@ type Tweeyo struct {
 
 type TweeyosResponse struct {
 	Tweeyos []Tweeyo `json:"tweeyos"`
+	HasMore bool     `json:"hasMore"`
 }
 
 type UserTweeyo struct {
@@ -216,8 +217,14 @@ func main() {
 			}
 		}
 
+		// hasMore is true if we got exactly 20 tweeyos from GraphQL (before filtering)
+		hasMore := len(result.Tweeyos) == 20
+
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(filteredTweeyos)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"tweeyos": filteredTweeyos,
+			"hasMore": hasMore,
+		})
 	})
 
 	// Create tweeyo
