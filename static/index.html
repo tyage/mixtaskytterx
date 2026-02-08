@@ -5,185 +5,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mixtasky𝕏</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f5f5f5;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .create-form {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #555;
-            font-weight: 500;
-        }
-
-        textarea,
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        button {
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        button:hover {
-            background: #0056b3;
-        }
-
-        .memos-list {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .memo-item {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .memo-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .memo-id {
-            font-size: 12px;
-            color: #888;
-            font-family: monospace;
-        }
-
-        .memo-date {
-            font-size: 12px;
-            color: #888;
-        }
-
-        .memo-content {
-            color: #333;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 10px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <div class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
-            <h1 style="margin: 0;">Mixtasky𝕏</h1>
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <span id="username-display" style="color: #666;"></span>
-                <button onclick="logout()" style="padding: 8px 16px;">ログアウト</button>
+        <header>
+            <h1>Mixtasky𝕏</h1>
+            <div class="auth-header">
+                <span id="username-display"></span>
+                <button onclick="logout()" class="secondary">ログアウト</button>
             </div>
-        </div>
+        </header>
 
         <div class="create-form">
-            <h2 style="margin-bottom: 15px; color: #333;">新規メモ作成</h2>
-            <div class="form-group">
-                <label for="memo-content">内容</label>
-                <textarea id="memo-content" placeholder="メモの内容を入力してください..."></textarea>
-            </div>
-            <div class="form-group">
-                <label>
+            <textarea id="memo-content" placeholder="いまどうしてる？"></textarea>
+            <div class="form-actions">
+                <label class="checkbox-label">
                     <input type="checkbox" id="memo-public" checked>
-                    公開メモ（他のユーザーも閲覧可能）
+                    <span>公開する</span>
                 </label>
+                <button onclick="handleCreateMemo()" id="post-button">ポストする</button>
             </div>
-            <button onclick="createMemo()">作成</button>
         </div>
 
-        <div id="error-message" class="error" style="display: none;"></div>
+        <div id="error-message" class="error-message"></div>
 
         <div id="memos-list" class="memos-list">
             <div class="loading">読み込み中...</div>
         </div>
     </div>
 
+    <script src="app.js"></script>
     <script>
-        const API_BASE = '/api';
-
         // Check authentication
-        const token = localStorage.getItem('token');
-        const username = localStorage.getItem('username');
-
-        if (!token) {
+        if (!isLoggedIn()) {
             window.location.href = '/login.html';
         } else {
-            document.getElementById('username-display').textContent = `こんにちは、${username}さん`;
-        }
-
-        // Logout
-        function logout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('username');
-            window.location.href = '/login.html';
+            document.getElementById('username-display').textContent = `${localStorage.getItem('username')}`;
         }
 
         // Pagination state
@@ -197,13 +56,8 @@
 
             isLoading = true;
             try {
-                const response = await fetch(`${API_BASE}/memos?page=${page}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                if (!response.ok) throw new Error('Failed to load memos');
-                const memos = await response.json();
+                const data = await fetchMemos(page);
+                const memos = data;
 
                 if (page === 1) {
                     displayMemos(memos);
@@ -225,7 +79,7 @@
             const container = document.getElementById('memos-list');
 
             if (memos.length === 0) {
-                container.innerHTML = '<div class="loading">メモがありません</div>';
+                container.innerHTML = '<div class="loading">ポストがまだありません</div>';
                 hasMore = false;
                 return;
             }
@@ -246,30 +100,26 @@
 
         // メモのHTML生成
         function createMemoHTML(memo) {
+            const firstLetter = memo.user.username.charAt(0).toUpperCase();
             return `
-                <div class="memo-item">
-                    <div class="memo-header">
-                        <div>
-                            <span class="memo-id">ID: ${memo.id}</span>
-                            <span style="margin-left: 10px; font-size: 12px; color: ${memo.isPublic ? '#28a745' : '#dc3545'};">
-                                ${memo.isPublic ? '🌐 公開' : '🔒 非公開'}
-                            </span>
-                            <span style="margin-left: 10px; font-size: 12px; color: #666;">
-                                by <a href="/user.html?username=${encodeURIComponent(memo.user.username)}" style="color: #007bff; text-decoration: none;">${escapeHtml(memo.user.username)}</a>
-                            </span>
+                <div class="memo-item" onclick="window.location.href='/user.html?username=${encodeURIComponent(memo.user.username)}'">
+                    <div class="memo-avatar">${escapeHtml(firstLetter)}</div>
+                    <div class="memo-main">
+                        <div class="memo-header">
+                            <div class="memo-meta">
+                                <span class="username">${escapeHtml(memo.user.username)}</span>
+                                <span class="time">${formatDate(memo.createdAt)}</span>
+                            </div>
+                            <div>
+                                <span class="${memo.isPublic ? 'visibility-public' : 'visibility-private'}" style="font-size: 12px;">
+                                    ${memo.isPublic ? '🌐' : '🔒'}
+                                </span>
+                            </div>
                         </div>
-                        <span class="memo-date">${new Date(memo.createdAt).toLocaleString('ja-JP')}</span>
+                        <div class="memo-content">${escapeHtml(memo.content)}</div>
                     </div>
-                    <div class="memo-content">${escapeHtml(memo.content)}</div>
                 </div>
             `;
-        }
-
-        // HTMLエスケープ
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
         }
 
         // エラー表示
@@ -283,7 +133,7 @@
         }
 
         // メモ作成
-        async function createMemo() {
+        async function handleCreateMemo() {
             const content = document.getElementById('memo-content').value.trim();
             if (!content) {
                 showError('内容を入力してください');
@@ -291,18 +141,11 @@
             }
 
             const isPublic = document.getElementById('memo-public').checked;
+            const postButton = document.getElementById('post-button');
+            postButton.disabled = true;
 
             try {
-                const response = await fetch(`${API_BASE}/memos/create`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ content, isPublic })
-                });
-
-                if (!response.ok) throw new Error('Failed to create memo');
+                await createMemo(content, isPublic);
 
                 document.getElementById('memo-content').value = '';
                 // Reset pagination and reload from page 1
@@ -311,6 +154,8 @@
                 await loadMemos(1);
             } catch (error) {
                 showError(error.message);
+            } finally {
+                postButton.disabled = false;
             }
         }
 
