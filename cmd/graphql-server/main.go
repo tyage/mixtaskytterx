@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"os"
 
-	"graphql-memo-server/graph"
-	"graphql-memo-server/storage"
+	"mixtaskytterx/graph"
+	"mixtaskytterx/storage"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
@@ -24,7 +24,7 @@ func main() {
 	tweeyoStorage := storage.NewTweeyoStorage()
 	userStorage := storage.NewUserStorage()
 
-	// Initialize with mask user and sample memos
+	// Initialize with mask user and sample tweeyos
 	randomPassword := uuid.New().String()
 	maskUser, err := userStorage.Register("mask", randomPassword)
 	if err != nil {
@@ -46,8 +46,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to create secret tweeyo: %v", err)
 	}
-
-	log.Printf("Initialized with mask user (token: %s)", maskUser.Token)
 
 	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{
 		Storage:     tweeyoStorage,

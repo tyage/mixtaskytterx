@@ -1,6 +1,6 @@
 package graph
 
-import "graphql-memo-server/storage"
+import "mixtaskytterx/storage"
 
 // This file will not be regenerated automatically.
 //

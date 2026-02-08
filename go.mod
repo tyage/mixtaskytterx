@@ -1,4 +1,4 @@
-module graphql-memo-server
+module mixtaskytterx
 
 go 1.25.6
 

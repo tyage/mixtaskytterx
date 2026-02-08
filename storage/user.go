@@ -4,7 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"graphql-memo-server/graph/model"
+	"mixtaskytterx/graph/model"
 	"regexp"
 	"sync"
 

@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"graphql-memo-server/client"
+	"mixtaskytterx/client"
 )
 
 type CreateTweeyoRequest struct {

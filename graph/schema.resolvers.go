@@ -7,7 +7,7 @@ package graph
 
 import (
 	"context"
-	"graphql-memo-server/graph/model"
+	"mixtaskytterx/graph/model"
 
 	"github.com/google/uuid"
 )
@@ -118,4 +118,3 @@ func (r *Resolver) Tweeyo() TweeyoResolver { return &tweeyoResolver{r} }
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
 type tweeyoResolver struct{ *Resolver }
-

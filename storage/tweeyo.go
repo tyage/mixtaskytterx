@@ -2,7 +2,7 @@ package storage
 
 import (
 	"errors"
-	"graphql-memo-server/graph/model"
+	"mixtaskytterx/graph/model"
 	"sync"
 	"time"
 

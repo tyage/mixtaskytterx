@@ -8,7 +8,7 @@ import (
 	"embed"
 	"errors"
 	"fmt"
-	"graphql-memo-server/graph/model"
+	"mixtaskytterx/graph/model"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -579,7 +579,7 @@ func (ec *executionContext) _Mutation_register(ctx context.Context, field graphq
 			return ec.resolvers.Mutation().Register(ctx, fc.Args["username"].(string), fc.Args["password"].(string))
 		},
 		nil,
-		ec.marshalNUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser,
+		ec.marshalNUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐUser,
 		true,
 		true,
 	)
@@ -628,7 +628,7 @@ func (ec *executionContext) _Mutation_login(ctx context.Context, field graphql.C
 			return ec.resolvers.Mutation().Login(ctx, fc.Args["username"].(string), fc.Args["password"].(string))
 		},
 		nil,
-		ec.marshalNUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser,
+		ec.marshalNUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐUser,
 		true,
 		true,
 	)
@@ -677,7 +677,7 @@ func (ec *executionContext) _Mutation_createTweeyo(ctx context.Context, field gr
 			return ec.resolvers.Mutation().CreateTweeyo(ctx, fc.Args["content"].(string), fc.Args["isPublic"].(bool))
 		},
 		nil,
-		ec.marshalNTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo,
+		ec.marshalNTweeyo2ᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyo,
 		true,
 		true,
 	)
@@ -788,7 +788,7 @@ func (ec *executionContext) _Query_tweeyos(ctx context.Context, field graphql.Co
 			return ec.resolvers.Query().Tweeyos(ctx, fc.Args["page"].(int))
 		},
 		nil,
-		ec.marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyoᚄ,
+		ec.marshalNTweeyo2ᚕᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyoᚄ,
 		true,
 		true,
 	)
@@ -841,7 +841,7 @@ func (ec *executionContext) _Query_tweeyo(ctx context.Context, field graphql.Col
 			return ec.resolvers.Query().Tweeyo(ctx, fc.Args["id"].(uuid.UUID))
 		},
 		nil,
-		ec.marshalOTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo,
+		ec.marshalOTweeyo2ᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyo,
 		true,
 		false,
 	)
@@ -894,7 +894,7 @@ func (ec *executionContext) _Query_userTweeyos(ctx context.Context, field graphq
 			return ec.resolvers.Query().UserTweeyos(ctx, fc.Args["userId"].(uuid.UUID))
 		},
 		nil,
-		ec.marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyoᚄ,
+		ec.marshalNTweeyo2ᚕᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyoᚄ,
 		true,
 		true,
 	)
@@ -947,7 +947,7 @@ func (ec *executionContext) _Query_user(ctx context.Context, field graphql.Colle
 			return ec.resolvers.Query().User(ctx, fc.Args["id"].(uuid.UUID))
 		},
 		nil,
-		ec.marshalOPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser,
+		ec.marshalOPublicUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐPublicUser,
 		true,
 		false,
 	)
@@ -994,7 +994,7 @@ func (ec *executionContext) _Query_userByUsername(ctx context.Context, field gra
 			return ec.resolvers.Query().UserByUsername(ctx, fc.Args["username"].(string))
 		},
 		nil,
-		ec.marshalOPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser,
+		ec.marshalOPublicUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐPublicUser,
 		true,
 		false,
 	)
@@ -1040,7 +1040,7 @@ func (ec *executionContext) _Query_me(ctx context.Context, field graphql.Collect
 			return ec.resolvers.Query().Me(ctx)
 		},
 		nil,
-		ec.marshalOUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser,
+		ec.marshalOUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐUser,
 		true,
 		false,
 	)
@@ -1272,7 +1272,7 @@ func (ec *executionContext) _Tweeyo_user(ctx context.Context, field graphql.Coll
 			return ec.resolvers.Tweeyo().User(ctx, obj)
 		},
 		nil,
-		ec.marshalNPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser,
+		ec.marshalNPublicUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐPublicUser,
 		true,
 		true,
 	)
@@ -3650,11 +3650,11 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
-func (ec *executionContext) marshalNPublicUser2graphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v model.PublicUser) graphql.Marshaler {
+func (ec *executionContext) marshalNPublicUser2mixtaskytterxᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v model.PublicUser) graphql.Marshaler {
 	return ec._PublicUser(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v *model.PublicUser) graphql.Marshaler {
+func (ec *executionContext) marshalNPublicUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v *model.PublicUser) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
@@ -3680,11 +3680,11 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	return res
 }
 
-func (ec *executionContext) marshalNTweeyo2graphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v model.Tweeyo) graphql.Marshaler {
+func (ec *executionContext) marshalNTweeyo2mixtaskytterxᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v model.Tweeyo) graphql.Marshaler {
 	return ec._Tweeyo(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyoᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Tweeyo) graphql.Marshaler {
+func (ec *executionContext) marshalNTweeyo2ᚕᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyoᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Tweeyo) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -3708,7 +3708,7 @@ func (ec *executionContext) marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraph
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx, sel, v[i])
+			ret[i] = ec.marshalNTweeyo2ᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyo(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -3728,7 +3728,7 @@ func (ec *executionContext) marshalNTweeyo2ᚕᚖgraphqlᚑmemoᚑserverᚋgraph
 	return ret
 }
 
-func (ec *executionContext) marshalNTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v *model.Tweeyo) graphql.Marshaler {
+func (ec *executionContext) marshalNTweeyo2ᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v *model.Tweeyo) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
@@ -3754,11 +3754,11 @@ func (ec *executionContext) marshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID(ctx
 	return res
 }
 
-func (ec *executionContext) marshalNUser2graphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v model.User) graphql.Marshaler {
+func (ec *executionContext) marshalNUser2mixtaskytterxᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v model.User) graphql.Marshaler {
 	return ec._User(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
+func (ec *executionContext) marshalNUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
@@ -4051,7 +4051,7 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
-func (ec *executionContext) marshalOPublicUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v *model.PublicUser) graphql.Marshaler {
+func (ec *executionContext) marshalOPublicUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐPublicUser(ctx context.Context, sel ast.SelectionSet, v *model.PublicUser) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -4076,14 +4076,14 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	return res
 }
 
-func (ec *executionContext) marshalOTweeyo2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v *model.Tweeyo) graphql.Marshaler {
+func (ec *executionContext) marshalOTweeyo2ᚖmixtaskytterxᚋgraphᚋmodelᚐTweeyo(ctx context.Context, sel ast.SelectionSet, v *model.Tweeyo) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._Tweeyo(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalOUser2ᚖgraphqlᚑmemoᚑserverᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
+func (ec *executionContext) marshalOUser2ᚖmixtaskytterxᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

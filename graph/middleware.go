@@ -1,7 +1,7 @@
 package graph
 
 import (
-	"graphql-memo-server/storage"
+	"mixtaskytterx/storage"
 	"net/http"
 	"strings"
 )
