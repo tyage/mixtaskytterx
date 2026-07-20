@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	MinUsernameLength = 4
+	MinUsernameLength = 8
 	MinPasswordLength = 8
 )
 
@@ -41,11 +41,21 @@ func (s *UserStorage) hashPassword(password string) string {
 }
 
 func (s *UserStorage) Register(username, password string) (*model.User, error) {
+	return s.register(username, password, true)
+}
+
+// RegisterSystemUser registers a seeded service account without applying the
+// public username length requirement.
+func (s *UserStorage) RegisterSystemUser(username, password string) (*model.User, error) {
+	return s.register(username, password, false)
+}
+
+func (s *UserStorage) register(username, password string, enforceUsernameLength bool) (*model.User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if len(username) < MinUsernameLength {
-		return nil, errors.New("username must be at least 4 characters long")
+	if enforceUsernameLength && len(username) < MinUsernameLength {
+		return nil, errors.New("username must be at least 8 characters long")
 	}
 
 	// Validate username: only a-z and 0-9
