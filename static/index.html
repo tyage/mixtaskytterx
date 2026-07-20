@@ -13,7 +13,7 @@
         <header>
             <h1>Mixtaskytter𝕏</h1>
             <div class="auth-header">
-                <span id="username-display"></span>
+                <a id="username-display" href="/user.html?username="></a>
                 <button onclick="logout()" class="secondary">ログアウト</button>
             </div>
         </header>
@@ -33,7 +33,6 @@
 
         <div class="timeline-notice">
             タイムラインは現在工事中です。現在は <strong>mask</strong> ユーザーのツイーヨのみ表示しています。
-            自分のツイーヨは<a id="my-profile-link" href="/user.html?username=">プロフィール</a>から確認できます。
         </div>
 
         <div id="tweeyos-list" class="tweeyos-list">
@@ -48,9 +47,9 @@
             window.location.href = '/login.html';
         } else {
             const username = localStorage.getItem('username');
-            document.getElementById('username-display').textContent = username;
-            document.getElementById('my-profile-link').href =
-                `/user.html?username=${encodeURIComponent(username)}`;
+            const profileLink = document.getElementById('username-display');
+            profileLink.textContent = username;
+            profileLink.href = `/user.html?username=${encodeURIComponent(username)}`;
         }
 
         // Pagination state
