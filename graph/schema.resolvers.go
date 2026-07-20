@@ -43,7 +43,7 @@ func (r *mutationResolver) CreateTweeyo(ctx context.Context, content string, isP
 
 // Tweeyos is the resolver for the tweeyos field.
 func (r *queryResolver) Tweeyos(ctx context.Context, page int) ([]*model.Tweeyo, error) {
-	return r.Storage.GetAll(page)
+	return r.Storage.GetByUserIDPage(r.TimelineUserID, page)
 }
 
 // Tweeyo is the resolver for the tweeyo field.
