@@ -4,26 +4,33 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"mixtaskytterx/graph/model"
 	"regexp"
 	"sync"
+	"unicode/utf8"
+
+	"mixtaskytterx/graph/model"
 
 	"github.com/google/uuid"
 )
 
+const (
+	MinUsernameLength = 8
+	MinPasswordLength = 8
+)
+
 type UserStorage struct {
-	users       map[uuid.UUID]*model.User
-	usersByName map[string]*model.User
-	passwords   map[uuid.UUID]string // userID -> hashed password
+	users        map[uuid.UUID]*model.User
+	usersByName  map[string]*model.User
+	passwords    map[uuid.UUID]string // userID -> hashed password
 	usersByToken map[string]*model.User // token -> user
-	mu          sync.RWMutex
+	mu           sync.RWMutex
 }
 
 func NewUserStorage() *UserStorage {
 	return &UserStorage{
-		users:       make(map[uuid.UUID]*model.User),
-		usersByName: make(map[string]*model.User),
-		passwords:   make(map[uuid.UUID]string),
+		users:        make(map[uuid.UUID]*model.User),
+		usersByName:  make(map[string]*model.User),
+		passwords:    make(map[uuid.UUID]string),
 		usersByToken: make(map[string]*model.User),
 	}
 }
@@ -34,13 +41,31 @@ func (s *UserStorage) hashPassword(password string) string {
 }
 
 func (s *UserStorage) Register(username, password string) (*model.User, error) {
+	return s.register(username, password, true)
+}
+
+// RegisterSystemUser registers a seeded service account without applying the
+// public username length requirement.
+func (s *UserStorage) RegisterSystemUser(username, password string) (*model.User, error) {
+	return s.register(username, password, false)
+}
+
+func (s *UserStorage) register(username, password string, enforceUsernameLength bool) (*model.User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
+	if enforceUsernameLength && len(username) < MinUsernameLength {
+		return nil, errors.New("username must be at least 8 characters long")
+	}
 
 	// Validate username: only a-z and 0-9
 	matched, _ := regexp.MatchString("^[a-z0-9]+$", username)
 	if !matched {
 		return nil, errors.New("username must contain only lowercase letters (a-z) and numbers (0-9)")
+	}
+
+	if utf8.RuneCountInString(password) < MinPasswordLength {
+		return nil, errors.New("password must be at least 8 characters long")
 	}
 
 	if _, exists := s.usersByName[username]; exists {

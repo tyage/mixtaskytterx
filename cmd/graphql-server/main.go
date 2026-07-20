@@ -26,7 +26,7 @@ func main() {
 
 	// Initialize with mask user and sample tweeyos
 	randomPassword := uuid.New().String()
-	maskUser, err := userStorage.Register("mask", randomPassword)
+	maskUser, err := userStorage.RegisterSystemUser("mask", randomPassword)
 	if err != nil {
 		log.Fatalf("Failed to create mask user: %v", err)
 	}
@@ -48,8 +48,9 @@ func main() {
 	}
 
 	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{
-		Storage:     tweeyoStorage,
-		UserStorage: userStorage,
+		Storage:        tweeyoStorage,
+		UserStorage:    userStorage,
+		TimelineUserID: maskUser.ID,
 	}}))
 
 	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
