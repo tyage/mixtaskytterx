@@ -78,6 +78,11 @@ h1 {
   gap: 16px;
 }
 
+.auth-header a {
+  color: inherit;
+  font-weight: 600;
+}
+
 button {
   background-color: var(--text-primary);
   color: var(--bg-color);
@@ -117,11 +122,6 @@ button:disabled {
   background-color: #f7f7f7;
   border-bottom: 1px solid var(--border-color);
   font-size: 13px;
-}
-
-.timeline-notice a {
-  font-weight: 600;
-  text-decoration: underline;
 }
 
 .create-form {
