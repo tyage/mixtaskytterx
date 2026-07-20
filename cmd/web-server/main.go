@@ -304,5 +304,6 @@ func main() {
 		json.NewEncoder(w).Encode(filteredTweeyos)
 	})
 
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	limiter := newRateLimiter(defaultRateLimitRequests, defaultRateLimitWindow)
+	log.Fatal(http.ListenAndServe(":"+port, rateLimitAPI(limiter, http.DefaultServeMux)))
 }
