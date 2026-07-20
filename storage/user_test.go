@@ -50,3 +50,16 @@ func TestRegisterAcceptsMinimumCredentialLengths(t *testing.T) {
 		t.Fatalf("Register() username = %q, want %q", user.Username, username)
 	}
 }
+
+func TestRegisterSystemUserAllowsReservedShortUsername(t *testing.T) {
+	storage := NewUserStorage()
+	password := strings.Repeat("p", MinPasswordLength)
+
+	user, err := storage.RegisterSystemUser("mask", password)
+	if err != nil {
+		t.Fatalf("RegisterSystemUser() error = %v", err)
+	}
+	if user.Username != "mask" {
+		t.Fatalf("RegisterSystemUser() username = %q, want %q", user.Username, "mask")
+	}
+}
