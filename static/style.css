@@ -119,6 +119,11 @@ button:disabled {
   font-size: 13px;
 }
 
+.timeline-notice a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .create-form {
   padding: 16px 24px;
   border-bottom: 1px solid var(--border-color);
