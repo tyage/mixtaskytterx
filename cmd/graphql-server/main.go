@@ -26,7 +26,7 @@ func main() {
 
 	// Initialize with mask user and sample tweeyos
 	randomPassword := uuid.New().String()
-	maskUser, err := userStorage.Register("mask", randomPassword)
+	maskUser, err := userStorage.RegisterSystemUser("mask", randomPassword)
 	if err != nil {
 		log.Fatalf("Failed to create mask user: %v", err)
 	}
