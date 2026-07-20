@@ -48,8 +48,9 @@ func main() {
 	}
 
 	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{
-		Storage:     tweeyoStorage,
-		UserStorage: userStorage,
+		Storage:        tweeyoStorage,
+		UserStorage:    userStorage,
+		TimelineUserID: maskUser.ID,
 	}}))
 
 	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
