@@ -2,18 +2,21 @@ package storage
 
 import (
 	"errors"
-	"mixtaskytterx/graph/model"
 	"sync"
 	"time"
+
+	"mixtaskytterx/graph/model"
 
 	"github.com/google/uuid"
 )
 
+const tweeyosPerPage = 20
+
 type TweeyoStorage struct {
 	tweeyosByID  map[uuid.UUID]*model.Tweeyo
-	tweeyos      []*model.Tweeyo           // To maintain order
+	tweeyos      []*model.Tweeyo // To maintain order
 	tweeyoOwners map[uuid.UUID]uuid.UUID // tweeyoID -> userID
-	mu      sync.RWMutex
+	mu           sync.RWMutex
 }
 
 func NewTweeyoStorage() *TweeyoStorage {
@@ -41,28 +44,42 @@ func (s *TweeyoStorage) Create(content string, userID uuid.UUID, isPublic bool) 
 	return tweeyo, nil
 }
 
+func paginateTweeyos(tweeyos []*model.Tweeyo, page int) []*model.Tweeyo {
+	offset := (page - 1) * tweeyosPerPage
+	if offset < 0 {
+		offset = 0
+	}
+	if offset >= len(tweeyos) {
+		return []*model.Tweeyo{}
+	}
+
+	end := offset + tweeyosPerPage
+	if end > len(tweeyos) {
+		end = len(tweeyos)
+	}
+
+	return tweeyos[offset:end]
+}
+
 func (s *TweeyoStorage) GetAll(page int) ([]*model.Tweeyo, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	// Pagination: 20 items per page
-	limit := 20
-	offset := (page - 1) * limit
+	return paginateTweeyos(s.tweeyos, page), nil
+}
 
-	if offset < 0 {
-		offset = 0
+func (s *TweeyoStorage) GetByUserIDPage(targetUserID uuid.UUID, page int) ([]*model.Tweeyo, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	result := make([]*model.Tweeyo, 0)
+	for _, tweeyo := range s.tweeyos {
+		if s.tweeyoOwners[tweeyo.ID] == targetUserID {
+			result = append(result, tweeyo)
+		}
 	}
 
-	if offset >= len(s.tweeyos) {
-		return []*model.Tweeyo{}, nil
-	}
-
-	end := offset + limit
-	if end > len(s.tweeyos) {
-		end = len(s.tweeyos)
-	}
-
-	return s.tweeyos[offset:end], nil
+	return paginateTweeyos(result, page), nil
 }
 
 func (s *TweeyoStorage) GetByID(id uuid.UUID) (*model.Tweeyo, error) {
@@ -101,4 +118,3 @@ func (s *TweeyoStorage) GetByUserID(targetUserID uuid.UUID) ([]*model.Tweeyo, er
 
 	return result, nil
 }
-
