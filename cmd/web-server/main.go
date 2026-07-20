@@ -147,7 +147,7 @@ func main() {
 		var result RegisterResponse
 		err := gqlClient.Query(query, &result)
 		if err != nil {
-			http.Error(w, "Registration failed", http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("Registration failed (query: %s): %v", query, err), http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -171,7 +171,7 @@ func main() {
 		var result LoginResponse
 		err := gqlClient.Query(query, &result)
 		if err != nil {
-			http.Error(w, "Login failed", http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("Login failed (query: %s): %v", query, err), http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -250,7 +250,7 @@ func main() {
 		var result CreateTweeyoResponse
 		err := gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, "Failed to create tweeyo", http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("Failed to create tweeyo (query: %s): %v", query, err), http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
