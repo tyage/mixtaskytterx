@@ -203,7 +203,7 @@ func main() {
 		var result TweeyosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, "Failed to fetch tweeyos", http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("Failed to fetch tweeyos. query: %s, error: %v", query, err), http.StatusInternalServerError)
 			return
 		}
 
@@ -278,7 +278,7 @@ func main() {
 		var userResult UserByUsernameResponse
 		err := gqlClient.QueryWithToken(userQuery, token, &userResult)
 		if err != nil {
-			http.Error(w, "User not found", http.StatusNotFound)
+			http.Error(w, fmt.Sprintf("User not found. query: %s, error: %v", userQuery, err), http.StatusNotFound)
 			return
 		}
 
@@ -287,7 +287,7 @@ func main() {
 		var result UserTweeyosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, "Failed to fetch user tweeyos", http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("Failed to fetch user tweeyos. query: %s, error: %v", query, err), http.StatusInternalServerError)
 			return
 		}
 
