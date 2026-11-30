@@ -3,18 +3,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.graphql-server
-    expose:
-      - "8080"
+    restart: unless-stopped
     environment:
       - PORT=8080
-      - FLAG=${FLAG}
+      - FLAG=Alpaca{bring_the_name_back_to_twitter}
 
   web-server:
     build:
       context: .
       dockerfile: Dockerfile.web-server
     ports:
-      - "8081:8081"
+      - "${PORT:-8081}:8081"
+    restart: unless-stopped
     environment:
       - GRAPHQL_ENDPOINT=http://graphql-server:8080/query
       - WEB_PORT=8081

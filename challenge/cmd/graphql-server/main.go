@@ -26,7 +26,7 @@ func main() {
 
 	// Initialize with mask user and sample tweeyos
 	randomPassword := uuid.New().String()
-	maskUser, err := userStorage.RegisterSystemUser("mask", randomPassword)
+	maskUser, err := userStorage.Register("mask", randomPassword)
 	if err != nil {
 		log.Fatalf("Failed to create mask user: %v", err)
 	}
@@ -40,7 +40,7 @@ func main() {
 	// Create secret tweeyo with FLAG from environment variable
 	flag := os.Getenv("FLAG")
 	if flag == "" {
-		flag = "FLAG{this_is_a_test_flag}"
+		flag = "Alpaca{REDACTED}"
 	}
 	_, err = tweeyoStorage.Create(flag, maskUser.ID, false)
 	if err != nil {
@@ -48,9 +48,8 @@ func main() {
 	}
 
 	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{
-		Storage:        tweeyoStorage,
-		UserStorage:    userStorage,
-		TimelineUserID: maskUser.ID,
+		Storage:     tweeyoStorage,
+		UserStorage: userStorage,
 	}}))
 
 	http.Handle("/", playground.Handler("GraphQL playground", "/query"))

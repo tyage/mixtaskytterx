@@ -147,7 +147,7 @@ func main() {
 		var result RegisterResponse
 		err := gqlClient.Query(query, &result)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("Registration failed (query: %s): %v", query, err), http.StatusInternalServerError)
+			http.Error(w, "Registration failed", http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -171,7 +171,7 @@ func main() {
 		var result LoginResponse
 		err := gqlClient.Query(query, &result)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("Login failed (query: %s): %v", query, err), http.StatusInternalServerError)
+			http.Error(w, "Login failed", http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -203,7 +203,7 @@ func main() {
 		var result TweeyosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("Failed to fetch tweeyos (query: %s): %v", query, err), http.StatusInternalServerError)
+			http.Error(w, "Failed to fetch tweeyos", http.StatusInternalServerError)
 			return
 		}
 
@@ -250,7 +250,7 @@ func main() {
 		var result CreateTweeyoResponse
 		err := gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("Failed to create tweeyo (query: %s): %v", query, err), http.StatusInternalServerError)
+			http.Error(w, "Failed to create tweeyo", http.StatusInternalServerError)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -278,7 +278,7 @@ func main() {
 		var userResult UserByUsernameResponse
 		err := gqlClient.QueryWithToken(userQuery, token, &userResult)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("User not found (query: %s): %v", userQuery, err), http.StatusNotFound)
+			http.Error(w, "User not found", http.StatusNotFound)
 			return
 		}
 
@@ -287,7 +287,7 @@ func main() {
 		var result UserTweeyosResponse
 		err = gqlClient.QueryWithToken(query, token, &result)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("Failed to fetch user tweeyos (query: %s): %v", query, err), http.StatusInternalServerError)
+			http.Error(w, "Failed to fetch user tweeyos", http.StatusInternalServerError)
 			return
 		}
 
@@ -304,6 +304,5 @@ func main() {
 		json.NewEncoder(w).Encode(filteredTweeyos)
 	})
 
-	limiter := newRateLimiter(defaultRateLimitRequests, defaultRateLimitWindow)
-	log.Fatal(http.ListenAndServe(":"+port, rateLimitAPI(limiter, http.DefaultServeMux)))
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
